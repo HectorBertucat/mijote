@@ -19,10 +19,12 @@ export const dynamic = "force-dynamic";
 const kg = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(1).replace(".", ",")} kg` : `${Math.round(g / 10) * 10} g`);
 const dayLabel = (iso: string) => new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
-export default async function Composants() {
+export default async function Composants({ searchParams }: { searchParams: Promise<{ sans?: string }> }) {
   const now = new Date();
   const rhythm = loadRhythm(db);
-  const next = nextRound(db, {}, now);
+  // « Autre » : les composants écartés à la main, dans l'adresse.
+  const sans = ((await searchParams).sans ?? "").split(",").filter((x) => /^[a-z0-9-]+$/.test(x));
+  const next = nextRound(db, { exclude: sans }, now);
   const stocks = listStocks(db, now);
   const people = new Map(plateTargets(db, now).map((p) => [p.id, p.name]));
   const items = next?.round.items ?? [];
@@ -71,12 +73,23 @@ export default async function Composants() {
                           {i.name}
                         </Link>
                         <span className="num shrink-0 text-ink-2">≈ {kg(i.cookedG)} cuits</span>
+                        <Link href={`/composants?sans=${[...sans, i.slug].join(",")}`} className={buttonClass({ variant: "quiet", size: "sm" })} aria-label={`Autre que ${i.name}`} title="Proposer autre chose">
+                          <Icon name="swap" size="s" /> Autre
+                        </Link>
                       </li>
                     ))}
                   </ul>
                 </div>
               );
             })}
+            {sans.length > 0 && (
+              <p className="text-small text-ink-2">
+                {sans.length} composant{sans.length > 1 ? "s" : ""} écarté{sans.length > 1 ? "s" : ""}.{" "}
+                <Link href="/composants" className="font-bold text-ink underline">
+                  Revenir à la proposition
+                </Link>
+              </p>
+            )}
             {next.round.tooLong.length > 0 && (
               <p className="flex gap-2 text-small text-ink-2">
                 <Icon name="snow" size="s" className="mt-0.5 shrink-0" />

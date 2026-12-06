@@ -42,7 +42,7 @@ Le rythme (`/composants`, gardé dans `app_settings`, clé `components.rhythm`) 
 
 La prochaine tournée (`nextRound`) :
 - couvre les repas jusqu'à la tournée suivante (dimanche → mercredi : 3 jours ; mercredi → dimanche : 4) ;
-- choisit (`pickRound`) des composants autres que ceux des tournées précédentes (le plus récent coûte le plus), les recettes aimées d'abord, des sauces de la même famille de goût que les protéines ; **au plus un braisé long** (plus de 70 min), seulement le week-end (il tourne seul au four) ; le temps aux mains reste sous une heure quand c'est possible ;
+- choisit (`pickRound`) des composants autres que ceux des tournées précédentes (le plus récent coûte le plus), les recettes aimées d'abord, des sauces de la même famille de goût que les protéines ; **deux protéines de viandes différentes** (volaille, porc, bœuf…) et deux sauces de familles différentes ; à égalité, l'ordre change avec le jour de la tournée ; « Autre » sur un composant l'écarte (`/composants?sans=…`) ; **au plus un braisé long** (plus de 70 min), seulement le week-end (il tourne seul au four) ; le temps aux mains reste sous une heure quand c'est possible ;
 - calcule (`planRound`) les quantités : les repas de chacun se partagent à parts égales entre les composants d'un rôle ; pour chacun, les grammes d'une assiette où il est choisi, plus 10 % de marge ; multiplicateur au 0,05 près ;
 - signale un composant qui ne tient pas jusqu'à la tournée suivante (à congeler en partie).
 

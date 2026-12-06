@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ComponentDecl, composePlate, pickRound, planRound, roundSpans, type ComponentRecipe, type StockLike } from "@/lib/components/core";
+import { ComponentDecl, composePlate, meatOf, pickRound, planRound, roundSpans, type ComponentRecipe, type StockLike } from "@/lib/components/core";
 import fs from "fs";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/db/open";
@@ -174,4 +174,20 @@ test("la prochaine tournée : des composants de chaque rôle, autres que ceux de
   const cooked = new Set(listStocks(db, NOW).map((s) => s.slug));
   assert.ok(n.round.items.filter((i) => i.role === "proteine").every((i) => !cooked.has(i.slug)), "on varie les protéines");
   assert.ok(n.days >= 3 && n.days <= 4);
+});
+
+test("deux protéines d'une tournée : deux viandes différentes ; « Autre » écarte un composant", () => {
+  const withFood = lib.map((c) => ({ ...c, food: c.slug === "poulet" ? "haut_cuisse_poulet" : c.slug === "porc" ? "saute_porc" : c.slug === "boeuf" ? "boeuf_hache_15" : null }));
+  for (const seed of [1, 2, 3, 20261206]) {
+    const p = pickRound(withFood, { proteine: 2, feculent: 1, legume: 1, sauce: 2 }, [], { seed }).filter((c) => c.role === "proteine");
+    assert.equal(p.length, 2);
+    assert.notEqual(meatOf(p[0]), meatOf(p[1]), `graine ${seed}`);
+  }
+  const two = [...withFood, { ...withFood[2], slug: "boulettes", name: "Boulettes", food: "boeuf_hache_15" }];
+  const p = pickRound(two, { proteine: 2, feculent: 1, legume: 1, sauce: 1 }, ["poulet", "porc"], { seed: 5 }).filter((c) => c.role === "proteine");
+  assert.ok(p.length === 2 && meatOf(p[0]) !== meatOf(p[1]), "jamais deux bœufs, même si le poulet et le porc viennent d'être mangés");
+  const ex = pickRound(withFood, { proteine: 2, feculent: 1, legume: 1, sauce: 1 }, [], { exclude: ["poulet"] });
+  assert.ok(!ex.some((c) => c.slug === "poulet"));
+  assert.equal(meatOf({ food: "paleron_boeuf", slug: "x" }), "boeuf");
+  assert.equal(meatOf({ food: "saucisse_toulouse", slug: "x" }), "porc");
 });

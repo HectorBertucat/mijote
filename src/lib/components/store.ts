@@ -229,7 +229,7 @@ export function saveRhythm(db: Db, r: Rhythm) {
 }
 
 /** La prochaine tournée : son jour, ses jours couverts, ses composants et leurs quantités. */
-export function nextRound(db: Db, opts: { previous?: string[]; swap?: Record<Role, string[]> } = {}, now = new Date()): { date: string; days: number; round: Round; lib: ComponentRecipe[] } | null {
+export function nextRound(db: Db, opts: { previous?: string[]; exclude?: string[] } = {}, now = new Date()): { date: string; days: number; round: Round; lib: ComponentRecipe[] } | null {
   const lib = componentLibrary(db);
   if (!lib.length) return null;
   const rhythm = loadRhythm(db);
@@ -249,9 +249,11 @@ export function nextRound(db: Db, opts: { previous?: string[]; swap?: Record<Rol
       .all()
       .map((r) => r.slug);
   // Un braisé (long, sans surveillance) seulement le week-end.
-  const chosen = pickRound(lib, rhythm.perRole, previous, { allowLong: next.day >= 5 });
+  const date = addDays(today, next.wait);
+  const seed = Number(date.replaceAll("-", ""));
+  const chosen = pickRound(lib, rhythm.perRole, previous, { allowLong: next.day >= 5, seed, exclude: opts.exclude });
   const eating: Eating[] = plateTargets(db, now).map((p) => ({ personId: p.id, meals: rhythm.mealsPerDay * next.days, target: p.target }));
-  return { date: addDays(today, next.wait), days: next.days, round: planRound(chosen, eating, next.days), lib };
+  return { date, days: next.days, round: planRound(chosen, eating, next.days), lib };
 }
 
 export type { Plate, Round, ComponentRecipe };
