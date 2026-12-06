@@ -59,7 +59,7 @@ export function packPlan(db: Db, pack: PackInput): PackPlan | null {
   const out: PackPlan = {
     totalMin: p.totalMin,
     activeMin: p.activeMin,
-    warnings: p.warnings.filter((w) => /qui n'en prend que|cm²|il manque/i.test(w)),
+    warnings: p.warnings.filter((w) => /qui n'en prend que|cm²/i.test(w)),
     errors: p.errors.map((e) => e.message),
   };
   if (plans.size > 200) plans.clear();
