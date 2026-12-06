@@ -149,7 +149,8 @@ test("un an d'Apple Santé pour la démo : un paquet v2 que l'import accepte en 
 });
 
 test("la base modèle : foyer prêt, semaine répartie, courses, session finie, réserve entamée, boîtes au congélo", async () => {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
+  // Un jeudi fixe : le dimanche, dernier jour de la période, les plats du batch sont presque tous mangés.
+  const today = "2026-11-05";
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mijote-demo-"));
   const { sqlite, db } = openDb(path.join(dir, "modele.db"));
   try {

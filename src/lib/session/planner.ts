@@ -25,6 +25,7 @@
 // foyer (cocotte, couvercle, niveau 2-3) si ça raccourcit la session ; le plan le dit.
 // validatePlan() vérifie un plan (le nôtre ou un plan proposé ailleurs) et renvoie des
 // erreurs explicites.
+import { rescaleBatches } from "./batches";
 import { activeOf } from "./estimate";
 import { gestureMinutes, isMeat, otherAhead, parseGesture, prepAhead, WEIGH_MIN } from "./gestures";
 import { BOWL_COLORS, recipeColor } from "@/lib/ui";
@@ -68,7 +69,7 @@ export interface PlannerIngredient {
 }
 
 /** À incrémenter quand un changement du planificateur doit refaire le plan des sessions ouvertes (réimport des fiches au démarrage). */
-export const PLAN_VERSION = 6;
+export const PLAN_VERSION = 7;
 
 export interface PlannerStep {
   kind: StepKind;
@@ -106,7 +107,7 @@ export interface PlannerRecipe {
   name: string;
   ingredients: PlannerIngredient[];
   steps: PlannerStep[];
-  /** Facteur appliqué aux quantités (1 = la fiche). Les durées ne changent pas. */
+  /** Facteur appliqué aux quantités (1 = la fiche). Les durées ne changent pas, sauf les fournées (batches.ts). */
   scale?: number;
 }
 
@@ -699,7 +700,8 @@ export function planSession(input: PlannerRecipe[], res: PlannerResources, opts:
   // Moins d'essais quand la session est grosse (la page Composer calcule trois plans).
   const tries = input.length <= 2 ? TRIES : TRIES.slice(0, input.length === 3 ? 6 : 3);
   for (const swaps of swapSets) {
-    const rs = applySwaps(input, swaps);
+    // Les fournées de chaque fiche, remises à la quantité de la session (batches.ts).
+    const rs = rescaleBatches(applySwaps(input, swaps), res.equipment).recipes;
     const braises: (number | null)[] = [null];
     if (opts.braiseOnHob !== false) {
       const temps = new Map<number, number[]>();
@@ -725,6 +727,10 @@ export function planSession(input: PlannerRecipe[], res: PlannerResources, opts:
   const { swaps, braise } = best!;
   const plan = planOnce(best!.rs, res, best!.o, new Set(braise == null ? [] : [best!.rs[braise].slug]), best!.t, true);
   const decisions: string[] = [];
+  for (const c of rescaleBatches(applySwaps(input, swaps), res.equipment).changes) {
+    const r = input.find((x) => x.slug === c.slug)!;
+    decisions.push(`${r.name}, étape ${c.stepIndex + 1} : ${c.to} fournées de ≈ ${c.gramsPerBatch} g au lieu des ${c.from} de la fiche (la quantité de la session)${c.addedMin > 0 ? `, ${fmtMin(c.addedMin)} de plus` : ""}.`);
+  }
   for (const sw of swaps) {
     const others = input.filter((_, i) => i !== sw.r && input[i].steps.some((s) => s.equipmentId === sw.from)).map((r) => r.name);
     const forced = found[sw.r].forced.some((opts) => opts.some((o) => o.from === sw.from));
@@ -1851,7 +1857,8 @@ function planCore(input: PlannerRecipe[], res: PlannerResources, opts: PlanOptio
       const r = input[w.r];
       const src = w.src!;
       const e = src.equipmentId ? eq.get(src.equipmentId) : undefined;
-      let batches: number | null = null;
+      const numbered = Math.max(0, ...(src.phases ?? []).map((p) => p.batch ?? 0));
+      let batches: number | null = numbered >= 2 ? numbered : null;
       const max = w.vessel ? eq.get(w.vessel)?.maxBatchG : null;
       if (max && (src.kind === "sear" || COOK_APPLIANCES.has(w.vessel!)) && w.dur >= 5) {
         const g = gramsOf(r, src.bowls);

@@ -29,7 +29,7 @@ export function pendingBatch(db: Db, now = new Date()): PendingBatch | null {
 }
 
 /** Ce que l’accueil montre : la visite à proposer, la liste des premiers pas. */
-export function tourView(db: Db, profileId: string | null) {
+export function tourView(db: Db, profileId: string | null, now = new Date()) {
   const facts = firstStepsFacts(db, profileId);
   const setupDone = isSetupDone(db);
   const hidden = getSetting(db, SETTING.firstStepsHidden) != null;
@@ -37,7 +37,7 @@ export function tourView(db: Db, profileId: string | null) {
     offer: offerTour({ setupDone, seen: getSetting(db, SETTING.tourSeen) != null, cooked: facts.session }),
     showSteps: showFirstSteps({ setupDone, hidden, facts }),
     hidden,
-    steps: firstSteps(facts, facts.boxes ? null : pendingBatch(db)),
+    steps: firstSteps(facts, facts.boxes ? null : pendingBatch(db, now)),
   };
 }
 
