@@ -27,6 +27,16 @@ Si ça ne tient pas, dans l'ordre :
 
 La poêle garde sa charge par fournée (500 g pour 28 cm). Au four, ce qui rôtit en une couche demande environ 1 cm² pour 1,5 g : le plan dit sur quelles plaques et quels plats l'étaler (les plaques du four comptent), ou prévient que la surface manque.
 
+## Fournées à la quantité réelle
+
+Une fiche écrit ses fournées pour sa quantité (« poulet en trois fournées de 400 g ») ; à ×3, elle saisit 3,6 kg. Avant de planifier, `batches.ts` (pur, `tests/session-fournees.test.ts`) récrit chaque étape qui saisit en fournées :
+- la charge d'une fournée est celle de la fiche (ce qu'elle met par fournée, marinade comprise : à sa quantité, son compte fait foi) ; sans fournées écrites, celle du récipient (`maxBatchG` de la poêle, sinon environ 1,3 g par cm² de fond, bord ôté) ;
+- le nombre : grammes saisis ÷ charge, arrondi au-dessus ; les grammes saisis sont ceux des bols que citent les sous-étapes des fournées (la crème versée après ne compte pas), sinon la viande hors bol ;
+- les sous-étapes : la première et la dernière fournée gardent leur texte (la dernière porte souvent le déglaçage), celles du milieu se répètent, « un tiers du poulet » devient « ≈ 400 g du poulet (fournée 2 sur 9) » ; une saisie sans sous-étapes numérotées gagne « Fournées suivantes : … » ; la durée et le temps actif suivent ;
+- le plan le dit dans ses décisions (« 9 fournées de ≈ 400 g au lieu des 3 de la fiche, 30 min de plus »).
+
+Avant, la durée d'une étape restait celle de la fiche quelle que soit la quantité : une saisie de 3,6 kg annoncée en 18 min en prenait près d'une heure. `PLAN_VERSION` passe à 7.
+
 ## Bases communes
 
 Une **cuisson de base** est une cuisson à l'eau dont les bols ne contiennent qu'un aliment de base (riz, pâtes, semoule, quinoa, boulgour, haricots verts, brocoli, petits pois), déduit de l'aliment (`food`) de la fiche. Elle ne retient pas sa recette (le riz se garde à part), seul le rangement l'attend.

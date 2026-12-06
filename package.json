@@ -18,7 +18,8 @@
     "changelog": "tsx scripts/changelog.ts",
     "docker:up": "docker compose up -d --build",
     "test:ai": "tsx --env-file-if-exists=.env.local scripts/ai-check.ts",
-    "test:smoke": "tsx scripts/smoke.ts"
+    "test:smoke": "tsx scripts/smoke.ts",
+    "plan:volume": "tsx scripts/plan-volume.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.90.0",

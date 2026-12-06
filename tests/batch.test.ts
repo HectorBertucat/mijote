@@ -157,7 +157,7 @@ test("premier pas en base : la session finie sans pesée n'est pas « rangée »
   setSetting(db, SETTING.setupDone, NOW.toISOString());
   listDishes(db, "alex", NOW);
   assert.equal(firstStepsFacts(db, "alex").boxes, false);
-  const step = tourView(db, "alex").steps.items.find((i) => i.id === "boxes")!;
+  const step = tourView(db, "alex", NOW).steps.items.find((i) => i.id === "boxes")!;
   assert.equal(step.href, "/plats/batch/S");
   const counts = sessionReserves(db, "S", NOW)!.saved[r.id].counts;
   saveReserve(db, "S", r.id, { weights: { plat: 1500, riz: 1100, "haricots-verts": 600 }, counts, freezer: {} }, NOW);
