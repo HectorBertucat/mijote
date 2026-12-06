@@ -44,6 +44,8 @@ export const FOODS = {
   merguez: f("Merguez crue", 280, 15, 1.5, 24),
   chorizo: f("Chorizo doux", 420, 24, 1.5, 36),
   boeuf_hache_5: f("Bœuf haché 5 % MG cru", 125, 21, 0, 4.6),
+  boeuf_hache_15: f("Bœuf haché 15 % MG cru", 215, 18, 0, 15),
+  paleron_boeuf: f("Paleron ou gîte de bœuf cru (à braiser)", 140, 20.5, 0, 6.5),
   // Pièces avec os ou peau : valeurs de la viande mangée, poids acheté dans la recette.
   cuisse_poulet: f("Cuisse de poulet entière (viande sans peau)", 120, 19.5, 0, 4.8, 0, undefined, { trimPct: 35 }), // os ~22 %, peau et gras ~13 %
   haut_cuisse_poulet: f("Haut de cuisse de poulet désossé (viande sans peau)", 125, 19, 0, 5.5, 0, undefined, { trimPct: 12 }), // vendu avec la peau : peau et gras ~12 %
@@ -56,6 +58,9 @@ export const FOODS = {
   pates: f("Pâtes sèches", 355, 12.5, 71, 1.5, 3),
   pomme_de_terre: f("Pomme de terre crue", 80, 2, 17, 0.1, 1.8),
   pois_chiches: f("Pois chiches égouttés", 120, 7, 14, 2.5, 6),
+  lentilles_vertes: f("Lentilles vertes sèches", 330, 24, 48, 1.5, 17),
+  haricots_blancs: f("Haricots blancs en conserve, égouttés", 100, 7, 13.5, 0.5, 6),
+  petits_pois: f("Petits pois surgelés", 80, 5.5, 10, 0.5, 5),
   pois_casses: f("Pois cassés secs", 330, 22.5, 46, 1.6, 15),
   semoule: f("Semoule de blé dur crue", 360, 12, 72, 1.5, 3.5),
   patate_douce: f("Patate douce crue", 86, 1.6, 17.5, 0.1, 3),
@@ -111,6 +116,9 @@ export const FOODS = {
   moutarde: f("Moutarde forte", 150, 7, 4, 11),
   colombo: f("Poudre à colombo", 300, 12, 40, 10, 20),
   bouillon_cube: f("Cube de bouillon", 250, 10, 30, 10, 0, 10),
+  biere_brune_cuite: f("Bière brune réduite à la cuisson", 35, 0.4, 3.5, 0), // l'alcool s'évapore
+  pain_epices: f("Pain d'épices", 330, 4, 74, 2, 2),
+  noix_cajou: f("Noix de cajou", 590, 18, 27, 46, 3),
   vin_blanc_cuit: f("Vin blanc réduit à la cuisson", 20, 0.1, 2, 0), // l'alcool s'évapore
   // Sans apport notable : sel, poivre, herbes, eau
   zero: f("Sans apport notable (sel, poivre, herbes)", 0, 0, 0, 0),

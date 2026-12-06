@@ -10,7 +10,16 @@ export interface Resolved<T extends string> {
 }
 
 // Aliments de la table nutritionnelle (src/lib/nutrition/foods.ts) sans dessin à leur nom.
-const FOOD_ALIAS: Record<string, FoodArtId> = {};
+const FOOD_ALIAS: Record<string, FoodArtId> = {
+  boeuf_hache_15: "boeuf_hache_5",
+  paleron_boeuf: "_viande",
+  lentilles_vertes: "pois_casses",
+  haricots_blancs: "pois_chiches",
+  petits_pois: "_legume",
+  biere_brune_cuite: "_liquide",
+  pain_epices: "pain",
+  noix_cajou: "amandes",
+};
 
 // Nom de l'ingrédient → dessin. Testé dans l'ordre : le premier qui correspond gagne.
 const NAME_RULES: [RegExp, FoodArtId][] = [
