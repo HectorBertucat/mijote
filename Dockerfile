@@ -27,6 +27,7 @@ COPY --from=build --chown=mijote /app/.next/static ./.next/static
 COPY --from=build --chown=mijote /app/public ./public
 COPY --from=build --chown=mijote /app/src/lib/db/migrations ./src/lib/db/migrations
 COPY --from=build --chown=mijote /app/src/seed/recipes ./src/seed/recipes
+COPY --from=build --chown=mijote /app/src/seed/composants ./src/seed/composants
 USER mijote
 VOLUME /data
 EXPOSE 3010
