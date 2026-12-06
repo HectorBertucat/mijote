@@ -1,0 +1,122 @@
+{
+  "slug": "composant-boulettes-boeuf",
+  "name": "Boulettes de bœuf au four (composant)",
+  "description": "Boulettes moelleuses (parmesan, chapelure, œuf), cuites sur la plaque en 15 min : elles vont avec la tomate, le curry, et se congèlent crues ou cuites.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "proteine",
+    "bœuf",
+    "four"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Boulettes au four (America's Test Kitchen : plus rapide et plus régulier que la poêle).",
+  "tips": "Mains mouillées : ça roule deux fois plus vite. Congèle-en la moitié à plat sur une plaque, puis en sac.",
+  "component": {
+    "role": "proteine",
+    "cookedYield": 0.8,
+    "pairs": [
+      "tomate",
+      "curry",
+      "yaourt"
+    ]
+  },
+  "ingredients": [
+    {
+      "lineRaw": "1,5 kg haché",
+      "item": "Bœuf haché 15 %",
+      "food": "boeuf_hache_15",
+      "grams": 1500,
+      "group": "A"
+    },
+    {
+      "lineRaw": "2 œufs",
+      "item": "Œufs",
+      "food": "oeuf",
+      "units": 2,
+      "group": "A"
+    },
+    {
+      "lineRaw": "80 g chapelure",
+      "item": "Chapelure",
+      "food": "pain",
+      "grams": 80,
+      "group": "A"
+    },
+    {
+      "lineRaw": "60 g parmesan",
+      "item": "Parmesan râpé",
+      "food": "parmesan",
+      "grams": 60,
+      "group": "A"
+    },
+    {
+      "lineRaw": "épices",
+      "item": "Sel, poivre, origan, ail en poudre",
+      "food": "zero",
+      "group": "A",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Four à 220 °C. Bol A : tout mélangé à la main, puis roulé en boulettes de la taille d'une noix (une cinquantaine), posées sur la plaque du four.",
+      "durationMin": 25,
+      "activeMin": 25,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "bake",
+      "text": "Boulettes (bol A) sur la plaque du four, niveau 2 : 15 min à 220 °C.",
+      "durationMin": 16.5,
+      "activeMin": 1.5,
+      "phases": [
+        {
+          "text": "Boulettes (bol A) au four",
+          "min": 1
+        },
+        {
+          "text": "Elles cuisent",
+          "min": 15,
+          "wait": true
+        },
+        {
+          "text": "Sors-les",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "oven",
+      "ovenTemp": 220,
+      "bowls": [
+        "A"
+      ],
+      "cue": "Dorées dessus, fermes au toucher."
+    },
+    {
+      "kind": "cool",
+      "text": "Boulettes dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 10.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 8,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

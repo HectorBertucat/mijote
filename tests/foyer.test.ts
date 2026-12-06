@@ -251,7 +251,9 @@ test("import des recettes : le dossier de l'instance s'ajoute à la bibliothèqu
   for (const slug of base) assert.ok(bySlug.has(slug), `${slug} importée depuis la bibliothèque de base`);
   assert.equal(bySlug.get(mine.slug)!.name, "Chasseur de l'instance");
   assert.ok(bySlug.has("recette-de-l-instance"));
-  assert.equal(bySlug.size, base.length + 1);
+  // Plus les fiches-composants (src/seed/composants).
+  const comps = fs.readdirSync(path.join(process.cwd(), "src/seed/composants")).filter((f) => f.endsWith(".json")).length;
+  assert.equal(bySlug.size, base.length + 1 + comps);
 });
 
 test("cuisine de l'ancien format réenregistrée : mesures notées à la main gardées, rien d'inventé", () => {

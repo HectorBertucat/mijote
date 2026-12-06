@@ -1,0 +1,65 @@
+{
+  "slug": "composant-sauce-yaourt",
+  "name": "Sauce yaourt ail et herbes (composant)",
+  "description": "Skyr, ail, ciboulette et persil : la sauce fraîche, sans cuisson, riche en protéines. Pour le poulet et les boulettes.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "sauce"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": false,
+  "status": "to_try",
+  "source": "Sauce yaourt-herbes (la sauce « vive » des composants).",
+  "tips": "Froide, à ajouter après le réchauffage. Pas d'acidité : pas de citron.",
+  "component": {
+    "role": "sauce",
+    "cookedYield": 1.0,
+    "pairs": [
+      "yaourt"
+    ],
+    "portionG": 60
+  },
+  "ingredients": [
+    {
+      "lineRaw": "500 g skyr",
+      "item": "Skyr nature",
+      "food": "skyr",
+      "grams": 500,
+      "group": "A"
+    },
+    {
+      "lineRaw": "ail",
+      "item": "Ail coupé surgelé (1 c. à c.)",
+      "food": "ail",
+      "units": 2,
+      "group": "A"
+    },
+    {
+      "lineRaw": "persil",
+      "item": "Persil et ciboulette, ciselés",
+      "food": "persil",
+      "grams": 30,
+      "group": "A"
+    },
+    {
+      "lineRaw": "huile, sel",
+      "item": "Huile d'olive (1 c. à s.), sel, poivre",
+      "food": "huile",
+      "grams": 10,
+      "group": "A",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Bol A : skyr, ail, herbes ciselées, huile, sel, poivre, mélangés. En pot, au frigo.",
+      "durationMin": 6,
+      "activeMin": 6,
+      "bowls": [
+        "A"
+      ]
+    }
+  ]
+}

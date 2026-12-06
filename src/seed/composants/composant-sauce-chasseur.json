@@ -1,0 +1,144 @@
+{
+  "slug": "composant-sauce-chasseur",
+  "name": "Sauce chasseur (composant)",
+  "description": "Champignons, échalotes, vin blanc et tomate : la sauce de ton plat préféré, pour le poulet ou le bœuf braisé.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "sauce"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Sauce chasseur classique (échalote, champignons, vin blanc, tomate).",
+  "tips": "100 g par assiette. Une cuillère de crème au moment de servir, si tu veux.",
+  "component": {
+    "role": "sauce",
+    "cookedYield": 0.75,
+    "pairs": [
+      "chasseur"
+    ],
+    "portionG": 100
+  },
+  "ingredients": [
+    {
+      "lineRaw": "500 g champignons",
+      "item": "Champignons de Paris émincés",
+      "food": "champignon",
+      "grams": 500,
+      "group": "A"
+    },
+    {
+      "lineRaw": "2 échalotes",
+      "item": "Échalotes, émincées",
+      "food": "echalote",
+      "grams": 80,
+      "group": "A"
+    },
+    {
+      "lineRaw": "beurre",
+      "item": "Beurre",
+      "food": "beurre",
+      "grams": 25,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "20 cl vin blanc",
+      "item": "Vin blanc sec",
+      "food": "vin_blanc_cuit",
+      "grams": 200,
+      "group": "B"
+    },
+    {
+      "lineRaw": "400 g pulpe",
+      "item": "Pulpe de tomate (1 boîte)",
+      "food": "pulpe_tomate",
+      "grams": 400,
+      "group": "B"
+    },
+    {
+      "lineRaw": "bouillon",
+      "item": "1 cube de bouillon de volaille dans 200 ml d'eau, estragon",
+      "food": "bouillon_cube",
+      "units": 1,
+      "group": "B",
+      "pantry": true
+    },
+    {
+      "lineRaw": "fécule",
+      "item": "Fécule de maïs, délayée",
+      "food": "maizena",
+      "grams": 15,
+      "group": "C"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Bol A : champignons émincés, échalotes, le beurre à côté. Bol B : vin, pulpe, bouillon, estragon. Bol C : fécule délayée.",
+      "durationMin": 6,
+      "activeMin": 6,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "kind": "braise",
+      "text": "Faitout sur le grand foyer à 7 : beurre, bol A 10 min, jusqu'à ce que l'eau des champignons soit évaporée. Bol B, 12 min à 4. Fécule (bol C), 2 min : ça nappe.",
+      "durationMin": 24,
+      "activeMin": 12,
+      "phases": [
+        {
+          "text": "Beurre + bol A, l'eau s'évapore",
+          "min": 10,
+          "hobLevel": 7
+        },
+        {
+          "text": "Bol B, ça réduit",
+          "min": 12,
+          "hobLevel": 4,
+          "wait": true
+        },
+        {
+          "text": "Fécule (bol C), remue : ça nappe",
+          "min": 2,
+          "hobLevel": 4
+        }
+      ],
+      "equipmentId": "faitout",
+      "equipmentAlt": [
+        "cocotte"
+      ],
+      "hobLevel": 7,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Sauce dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 12.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 10,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

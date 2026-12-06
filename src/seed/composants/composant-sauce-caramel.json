@@ -1,0 +1,121 @@
+{
+  "slug": "composant-sauce-caramel",
+  "name": "Sauce caramel au nuoc-mâm (composant)",
+  "description": "Le caramel du porc au caramel, en sauce : quelques cuillères transforment le porc ou le poulet en plat vietnamien. Se garde deux semaines.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "sauce",
+    "asiatique"
+  ],
+  "fridgeDays": 14,
+  "freezerOk": false,
+  "status": "to_try",
+  "source": "Nước màu et caramel au nuoc-mâm du thịt kho.",
+  "tips": "40 g par assiette suffisent : elle est concentrée. Avec le porc braisé, 2 min à la poêle ensemble.",
+  "component": {
+    "role": "sauce",
+    "cookedYield": 0.75,
+    "pairs": [
+      "caramel",
+      "asiatique"
+    ],
+    "portionG": 40
+  },
+  "ingredients": [
+    {
+      "lineRaw": "200 g sucre",
+      "item": "Sucre",
+      "food": "sucre",
+      "grams": 200,
+      "group": "A"
+    },
+    {
+      "lineRaw": "120 g nuoc-mâm",
+      "item": "Nuoc-mâm",
+      "food": "nuoc_mam",
+      "grams": 120,
+      "group": "B"
+    },
+    {
+      "lineRaw": "échalotes, ail",
+      "item": "Échalotes émincées (2), ail coupé surgelé (1 c. à s.)",
+      "food": "echalote",
+      "grams": 60,
+      "group": "B"
+    },
+    {
+      "lineRaw": "eau",
+      "item": "150 ml d'eau, poivre",
+      "food": "zero",
+      "group": "B",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Bol A : sucre. Bol B : nuoc-mâm, échalotes, ail, eau, poivre.",
+      "durationMin": 5,
+      "activeMin": 5,
+      "bowls": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "kind": "braise",
+      "text": "Petite casserole à 6 : le sucre (bol A) seul, sans remuer, jusqu'à un caramel ambré foncé. Hors du feu, le bol B d'un coup (ça bouillonne), puis 5 min à 3.",
+      "durationMin": 12,
+      "activeMin": 7,
+      "phases": [
+        {
+          "text": "Sucre (bol A) seul, sans remuer, caramel ambré foncé",
+          "min": 6,
+          "hobLevel": 6
+        },
+        {
+          "text": "Hors du feu : bol B d'un coup, remue",
+          "min": 1
+        },
+        {
+          "text": "Ça frémit",
+          "min": 5,
+          "hobLevel": 3,
+          "wait": true
+        }
+      ],
+      "equipmentId": "casserole-16",
+      "equipmentAlt": [
+        "casserole-18"
+      ],
+      "hobLevel": 6,
+      "bowls": [
+        "A",
+        "B"
+      ],
+      "cue": "Couleur acajou avant le nuoc-mâm."
+    },
+    {
+      "kind": "cool",
+      "text": "Sauce dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 12.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 10,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

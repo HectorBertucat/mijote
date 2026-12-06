@@ -143,6 +143,8 @@ async function main() {
     await page("/sante/aujourdhui", "mijote.profil=lea", /Tout est noté/);
     // Fin de session : la marmite pesée (plat et riz) part en réserve, une portion par repas de chacun.
     await page("/plats", undefined, /Aucun plat pour l’instant/);
+    await page("/assiette", undefined, /Compose ton assiette[\s\S]*Rien au frigo en composants/);
+    await page("/composants", undefined, /Tournées de composants[\s\S]*Prochaine tournée[\s\S]*Cuisiner cette tournée/);
     check((await get("/frigo")).status === 307, "/frigo renvoie à /plats");
     await page("/recettes/butter-chicken-express", undefined, /En portions/);
     const done = createSession(db, { slugs: ["butter-chicken-express"], mode: "solo" });

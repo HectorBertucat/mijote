@@ -1,0 +1,101 @@
+{
+  "slug": "composant-saucisses",
+  "name": "Saucisses au four (composant)",
+  "description": "Saucisses de Toulouse dorées au four, sans poêle : trois minutes aux mains. Avec la moutarde, la tomate ou des lentilles.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "proteine",
+    "saucisses",
+    "four"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Saucisses au four, 200 °C, retournées à mi-cuisson.",
+  "tips": "Coupe-les en rondelles avant de réchauffer : elles chauffent plus vite et plus régulièrement. Plus grasses, moins de protéines que le poulet : la sauce légère va mieux.",
+  "component": {
+    "role": "proteine",
+    "cookedYield": 0.85,
+    "pairs": [
+      "moutarde",
+      "tomate"
+    ]
+  },
+  "ingredients": [
+    {
+      "lineRaw": "1,5 kg saucisses",
+      "item": "Saucisses de Toulouse, piquées à la fourchette",
+      "food": "saucisse_toulouse",
+      "grams": 1500,
+      "group": "A"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Four à 200 °C. Bol A : saucisses piquées à la fourchette.",
+      "durationMin": 3,
+      "activeMin": 3,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "bake",
+      "text": "Saucisses (bol A) étalé en une couche sur la plaque du four, sans entasser, niveau 2 : 24 min à 200 °C, remue à mi-cuisson.",
+      "durationMin": 27.0,
+      "activeMin": 3.0,
+      "phases": [
+        {
+          "text": "Saucisses (bol A) étalé, au four",
+          "min": 2
+        },
+        {
+          "text": "Ça rôtit",
+          "min": 12,
+          "wait": true
+        },
+        {
+          "text": "Remue",
+          "min": 0.5
+        },
+        {
+          "text": "Ça finit de rôtir",
+          "min": 12,
+          "wait": true
+        },
+        {
+          "text": "Sors-le",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "oven",
+      "ovenTemp": 200,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Saucisses dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 10.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 8,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

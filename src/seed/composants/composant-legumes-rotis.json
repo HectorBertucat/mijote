@@ -1,0 +1,127 @@
+{
+  "slug": "composant-legumes-rotis",
+  "name": "Poivrons, courgettes et oignons rôtis (composant)",
+  "description": "Légumes du soleil rôtis sur la plaque : à manger dans les trois jours (la courgette rend de l'eau).",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "legume",
+    "four"
+  ],
+  "fridgeDays": 3,
+  "freezerOk": false,
+  "status": "to_try",
+  "source": "Légumes rôtis à 220 °C, sans entasser.",
+  "tips": "Les courgettes se mangent d'abord : trois jours au plus.",
+  "component": {
+    "role": "legume",
+    "cookedYield": 0.65,
+    "pairs": [],
+    "portionG": 150
+  },
+  "ingredients": [
+    {
+      "lineRaw": "3 poivrons",
+      "item": "Poivrons, en lanières",
+      "food": "poivron",
+      "grams": 500,
+      "group": "A"
+    },
+    {
+      "lineRaw": "3 courgettes",
+      "item": "Courgettes, en demi-rondelles épaisses",
+      "food": "courgette",
+      "grams": 700,
+      "group": "A"
+    },
+    {
+      "lineRaw": "2 oignons rouges",
+      "item": "Oignons rouges, en quartiers",
+      "food": "oignon",
+      "grams": 300,
+      "group": "A"
+    },
+    {
+      "lineRaw": "huile",
+      "item": "Huile d'olive",
+      "food": "huile",
+      "grams": 30,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "sel, herbes",
+      "item": "Sel, herbes de Provence",
+      "food": "zero",
+      "group": "A",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Four à 220 °C. Bol A : poivrons, courgettes, oignons coupés, huile, sel, herbes, mélangés.",
+      "durationMin": 15,
+      "activeMin": 15,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "bake",
+      "text": "Légumes (bol A) étalé en une couche sur la plaque du four, sans entasser, niveau 2 : 25 min à 220 °C, remue à mi-cuisson.",
+      "durationMin": 28.0,
+      "activeMin": 3.0,
+      "phases": [
+        {
+          "text": "Légumes (bol A) étalé, au four",
+          "min": 2
+        },
+        {
+          "text": "Ça rôtit",
+          "min": 12,
+          "wait": true
+        },
+        {
+          "text": "Remue",
+          "min": 0.5
+        },
+        {
+          "text": "Ça finit de rôtir",
+          "min": 13,
+          "wait": true
+        },
+        {
+          "text": "Sors-le",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "oven",
+      "ovenTemp": 220,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Légumes dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 10.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 8,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "slug": "composant-carottes-roties",
+  "name": "Carottes rôties au miel et au cumin (composant)",
+  "description": "Carottes en bâtonnets rôties à 220 °C : elles tiennent quatre jours sans ramollir et vont avec tout.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "legume",
+    "four"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Légumes racines rôtis : ceux qui tiennent le mieux quatre jours.",
+  "tips": "Un peu en dessous de la cuisson : elles finissent au réchauffage.",
+  "component": {
+    "role": "legume",
+    "cookedYield": 0.75,
+    "pairs": [],
+    "portionG": 150
+  },
+  "ingredients": [
+    {
+      "lineRaw": "1,4 kg carottes",
+      "item": "Carottes, en bâtonnets",
+      "food": "carotte",
+      "grams": 1400,
+      "group": "A"
+    },
+    {
+      "lineRaw": "huile",
+      "item": "Huile d'olive",
+      "food": "huile",
+      "grams": 25,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "miel",
+      "item": "Miel",
+      "food": "miel",
+      "grams": 15,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "cumin, sel",
+      "item": "Cumin, sel",
+      "food": "zero",
+      "group": "A",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Four à 220 °C. Bol A : carottes en bâtonnets, huile, miel, cumin, sel, mélangés.",
+      "durationMin": 12,
+      "activeMin": 12,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "bake",
+      "text": "Carottes (bol A) étalé en une couche sur la plaque du four, sans entasser, niveau 2 : 28 min à 220 °C, remue à mi-cuisson.",
+      "durationMin": 31.0,
+      "activeMin": 3.0,
+      "phases": [
+        {
+          "text": "Carottes (bol A) étalé, au four",
+          "min": 2
+        },
+        {
+          "text": "Ça rôtit",
+          "min": 14,
+          "wait": true
+        },
+        {
+          "text": "Remue",
+          "min": 0.5
+        },
+        {
+          "text": "Ça finit de rôtir",
+          "min": 14,
+          "wait": true
+        },
+        {
+          "text": "Sors-le",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "oven",
+      "ovenTemp": 220,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Carottes dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 10.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 8,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

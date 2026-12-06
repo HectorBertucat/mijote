@@ -40,6 +40,7 @@ export function upsertRecipe(db: Db, raw: unknown, fixtureHash: string | null = 
       source: r.source ?? null,
       tips: r.tips ?? null,
       serveJson: r.serve?.length ? r.serve : null,
+      componentJson: r.component ?? null,
     };
     const keepIds = new Map<number, string>();
     if (existing) {

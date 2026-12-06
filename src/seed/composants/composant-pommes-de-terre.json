@@ -1,0 +1,112 @@
+{
+  "slug": "composant-pommes-de-terre",
+  "name": "Pommes de terre rôties (composant)",
+  "description": "Grenailles coupées en deux, rôties avec la peau : rien à éplucher. Meilleures réchauffées à la poêle, bonnes au micro-ondes.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "feculent",
+    "four"
+  ],
+  "fridgeDays": 3,
+  "freezerOk": false,
+  "status": "to_try",
+  "source": "Pommes de terre rôties au four, 220 °C, en une couche.",
+  "tips": "Elles ne se congèlent pas (farineuses) : fais-en pour trois ou quatre jours.",
+  "component": {
+    "role": "feculent",
+    "cookedYield": 0.8,
+    "pairs": []
+  },
+  "ingredients": [
+    {
+      "lineRaw": "1,6 kg grenailles",
+      "item": "Pommes de terre grenailles, coupées en deux (avec la peau)",
+      "food": "pomme_de_terre",
+      "grams": 1600,
+      "group": "A"
+    },
+    {
+      "lineRaw": "huile",
+      "item": "Huile d'olive",
+      "food": "huile",
+      "grams": 30,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "sel, herbes",
+      "item": "Sel, herbes de Provence",
+      "food": "zero",
+      "group": "A",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Four à 220 °C. Bol A : grenailles coupées en deux, huile, sel, herbes, mélangées.",
+      "durationMin": 10,
+      "activeMin": 10,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "bake",
+      "text": "Pommes de terre (bol A) étalé en une couche sur la plaque du four, sans entasser, niveau 2 : 35 min à 220 °C, remue à mi-cuisson.",
+      "durationMin": 38.0,
+      "activeMin": 3.0,
+      "phases": [
+        {
+          "text": "Pommes de terre (bol A) étalé, au four",
+          "min": 2
+        },
+        {
+          "text": "Ça rôtit",
+          "min": 17,
+          "wait": true
+        },
+        {
+          "text": "Remue",
+          "min": 0.5
+        },
+        {
+          "text": "Ça finit de rôtir",
+          "min": 18,
+          "wait": true
+        },
+        {
+          "text": "Sors-le",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "oven",
+      "ovenTemp": 220,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Pommes de terre dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 10.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 8,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

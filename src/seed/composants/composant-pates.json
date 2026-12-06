@@ -1,0 +1,101 @@
+{
+  "slug": "composant-pates",
+  "name": "Pâtes courtes (composant)",
+  "description": "Pâtes cuites une minute de moins que le paquet, huilées pour ne pas coller. Réchauffées avec leur sauce et une cuillère d'eau.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "feculent",
+    "pâtes"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": false,
+  "status": "to_try",
+  "source": "Pâtes à grande eau, retirées 1 min avant le temps du paquet.",
+  "tips": "Doubler la sauce au réchauffage : les pâtes la boivent (America's Test Kitchen).",
+  "component": {
+    "role": "feculent",
+    "cookedYield": 2.2,
+    "pairs": []
+  },
+  "ingredients": [
+    {
+      "lineRaw": "700 g pâtes",
+      "item": "Pâtes courtes (penne, fusilli)",
+      "food": "pates",
+      "grams": 700,
+      "group": "A"
+    },
+    {
+      "lineRaw": "huile",
+      "item": "Huile d'olive",
+      "food": "huile",
+      "grams": 15,
+      "group": "B",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "boil",
+      "text": "Faitout d'eau salée sur le grand foyer à 9. Pâtes (bol A) 1 min de moins que le temps du paquet. Égoutte, un filet d'huile.",
+      "durationMin": 21.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Faitout d'eau, couvercle, niveau 9",
+          "min": 0.5,
+          "hobLevel": 9
+        },
+        {
+          "text": "L'eau chauffe",
+          "min": 10,
+          "hobLevel": 9,
+          "wait": true
+        },
+        {
+          "text": "Pâtes (bol A), remue",
+          "min": 0.5,
+          "hobLevel": 9
+        },
+        {
+          "text": "Elles cuisent",
+          "min": 9,
+          "hobLevel": 9,
+          "wait": true
+        },
+        {
+          "text": "Égoutte, un filet d'huile",
+          "min": 1.5
+        }
+      ],
+      "equipmentId": "faitout",
+      "hobLevel": 9,
+      "bowls": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Pâtes dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 10.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 8,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}
