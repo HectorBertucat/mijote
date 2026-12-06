@@ -223,42 +223,67 @@ export function planRound(chosen: ComponentRecipe[], eating: Eating[], days: num
   return { items, plates, tooLong };
 }
 
+/** La viande d'une protéine (poulet, porc, bœuf, poisson…), d'après son aliment principal : deux protéines d'une tournée n'ont pas la même. */
+export function meatOf(c: Pick<ComponentRecipe, "food" | "slug">): string {
+  const t = `${c.food ?? ""} ${c.slug}`;
+  if (/poulet|dinde|volaille/.test(t)) return "volaille";
+  if (/porc|saucisse|chorizo|merguez|echine/.test(t)) return "porc";
+  if (/boeuf|paleron|hache|veau/.test(t)) return "boeuf";
+  if (/saumon|thon|poisson|cabillaud|lieu/.test(t)) return "poisson";
+  if (/oeuf/.test(t)) return "oeuf";
+  return c.slug;
+}
+
+/** Petit hachage stable (départager sans suivre l'alphabet : l'ordre change avec la graine). */
+const mix = (s: string, seed: number) => {
+  let h = seed | 0;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x5bd1e995) >>> 0;
+  return h / 2 ** 32;
+};
+
 /**
  * Choisit les composants d'une tournée : `perRole` de chaque rôle, en évitant ceux des tournées d'avant
  * (on ne mange pas deux fois de suite la même chose), en préférant les recettes aimées et des sauces qui
- * vont avec les protéines (familles de goût communes). Au plus un composant long (braisé), seulement si
- * `allowLong` ; le temps aux mains reste sous HANDS_BUDGET_MIN quand c'est possible (les plus courts d'abord).
+ * vont avec les protéines (familles de goût communes). Deux protéines d'une tournée sont de viandes
+ * différentes. À égalité, l'ordre change avec `seed` (le jour de la tournée), pas l'alphabet. Au plus un
+ * composant long (braisé), seulement si `allowLong` ; le temps aux mains reste sous HANDS_BUDGET_MIN quand
+ * c'est possible. `exclude` : écartés à la main (« Autre »).
  */
-export function pickRound(lib: ComponentRecipe[], perRole: Record<Role, number>, previous: string[] = [], opts: { allowLong?: boolean } = {}): ComponentRecipe[] {
+export function pickRound(lib: ComponentRecipe[], perRole: Record<Role, number>, previous: string[] = [], opts: { allowLong?: boolean; seed?: number; exclude?: string[] } = {}): ComponentRecipe[] {
   const prev = new Map<string, number>();
   previous.forEach((slug, i) => prev.set(slug, Math.max(prev.get(slug) ?? 0, i + 1)));
+  const excluded = new Set(opts.exclude ?? []);
+  const seed = opts.seed ?? 0;
   // Le plus récent coûte le plus : on fait tourner toute la bibliothèque.
-  const score = (c: ComponentRecipe) => (prev.has(c.slug) ? 10 + prev.get(c.slug)! : 0) + (c.status === "liked" ? -1 : 0);
+  const score = (c: ComponentRecipe) => (prev.has(c.slug) ? 10 + prev.get(c.slug)! : 0) + (c.status === "liked" ? -1 : 0) + mix(c.slug, seed);
   const out: ComponentRecipe[] = [];
   let longs = 0;
   let hands = 0;
   for (const role of ["proteine", "feculent", "legume", "sauce"] as const) {
-    let list = lib.filter((c) => c.role === role);
+    const all = lib.filter((c) => c.role === role);
+    let list = all.filter((c) => !excluded.has(c.slug));
+    if (list.length < perRole[role]) list = [...list, ...all.filter((c) => excluded.has(c.slug))];
     const tastes = new Set(out.filter((c) => c.role === "proteine").flatMap((c) => c.pairs));
     const pairBonus = (c: ComponentRecipe) => (role === "sauce" && c.pairs.some((x) => tastes.has(x)) ? -5 : 0);
-    list = [...list].sort((a, b) => score(a) + pairBonus(a) - (score(b) + pairBonus(b)) || a.slug.localeCompare(b.slug));
+    list = [...list].sort((a, b) => score(a) + pairBonus(a) - (score(b) + pairBonus(b)));
     const taken: ComponentRecipe[] = [];
-    for (const c of list) {
-      if (taken.length >= perRole[role]) break;
-      const long = (c.totalMin ?? 0) > LONG_MIN;
-      if (long && (!opts.allowLong || longs >= 1)) continue;
-      if (hands + (c.activeMin ?? 0) > HANDS_BUDGET_MIN && list.some((x) => !taken.includes(x) && x !== c && (x.activeMin ?? 0) < (c.activeMin ?? 0) && score(x) < 10)) continue;
+    const ok = (c: ComponentRecipe, strict: boolean) => {
+      if (taken.includes(c)) return false;
+      if ((c.totalMin ?? 0) > LONG_MIN && (!opts.allowLong || longs >= 1)) return false;
+      // Deux protéines : deux viandes ; deux sauces : deux familles de goût.
+      if (role === "proteine" && taken.some((x) => meatOf(x) === meatOf(c))) return false;
+      if (strict && role === "sauce" && taken.some((x) => x.pairs.some((p) => c.pairs.includes(p)))) return false;
+      if (strict && hands + (c.activeMin ?? 0) > HANDS_BUDGET_MIN && list.some((x) => !taken.includes(x) && x !== c && (x.activeMin ?? 0) < (c.activeMin ?? 0) && score(x) < 10)) return false;
+      return true;
+    };
+    const take = (c: ComponentRecipe) => {
       taken.push(c);
       hands += c.activeMin ?? 0;
-      if (long) longs++;
-    }
-    // Rien de court ne convient : on prend quand même, le plus court d'abord.
-    for (const c of [...list].sort((a, b) => (a.activeMin ?? 0) - (b.activeMin ?? 0))) {
-      if (taken.length >= perRole[role]) break;
-      if (taken.includes(c) || ((c.totalMin ?? 0) > LONG_MIN && (!opts.allowLong || longs >= 1))) continue;
-      taken.push(c);
-      hands += c.activeMin ?? 0;
-    }
+      if ((c.totalMin ?? 0) > LONG_MIN) longs++;
+    };
+    for (const c of list) if (taken.length < perRole[role] && ok(c, true)) take(c);
+    // Rien ne convient tout à fait : le plus court d'abord, toujours sans doubler une viande.
+    for (const c of [...list].sort((a, b) => (a.activeMin ?? 0) - (b.activeMin ?? 0))) if (taken.length < perRole[role] && ok(c, false)) take(c);
     out.push(...taken);
   }
   return out;
