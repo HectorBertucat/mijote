@@ -6,6 +6,7 @@ import { db } from "@/lib/db/client";
 import { isDay, parsePeriod } from "@/lib/week/period";
 import { addRecipe, clearWeek, cyclePlace, loadSelection, loadWeek, proposeWeek, removeRecipe, setExtra, setFactor, setMissingIgnored, setPeriod, swapRecipe, weekView } from "@/lib/week/store";
 import { startShoppingList } from "@/lib/shopping/build";
+import { takePack } from "@/lib/packs/store";
 
 function weekOf(formData: FormData): string {
   const w = String(formData.get("w") ?? "");
@@ -51,6 +52,15 @@ export async function proposeAction(formData: FormData) {
   const p = await proposeWeek(db, w);
   revalidatePath("/semaine");
   back(w, p ? `propose:${p.slugs.join(",")}` : "propose:");
+}
+
+/** « Prendre ce pack » : ses recettes remplacent celles de la semaine, à ses quantités. */
+export async function packAction(formData: FormData) {
+  const w = weekOf(formData);
+  const p = takePack(db, w, String(formData.get("pack") ?? ""));
+  revalidatePath("/");
+  revalidatePath("/semaine");
+  back(w, `pack:${p.slug}`, formData.get("f"));
 }
 
 export async function swapAction(formData: FormData) {
