@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: true },
   // Les migrations et les recettes de départ sont lues au démarrage (src/lib/db/, src/seed/).
   outputFileTracingIncludes: {
-    "/**": ["./src/lib/db/migrations/**/*", "./src/seed/recipes/**/*"],
+    "/**": ["./src/lib/db/migrations/**/*", "./src/seed/recipes/**/*", "./src/seed/composants/**/*"],
   },
   // Le Frigo est devenu « Nos plats » (les boîtes sont des portions de la réserve) : les anciens liens y mènent.
   redirects: async () => [{ source: "/frigo", destination: "/plats", permanent: false }],

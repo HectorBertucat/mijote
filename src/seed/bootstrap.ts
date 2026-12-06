@@ -17,10 +17,11 @@ import { seedBase } from "./seed";
 
 /**
  * Dossiers de recettes, dans l'ordre de priorité : celui de l'instance (MIJOTE_RECIPES_DIR), puis
- * la bibliothèque de base (src/seed/recipes). Les deux sont importés ; sur un même slug, l'instance gagne.
+ * la bibliothèque de base (src/seed/recipes), puis les composants (src/seed/composants). Les deux sont importés ; sur un même slug, l'instance gagne.
  */
 export function recipesDirs(): string[] {
-  const candidates = [process.env.MIJOTE_RECIPES_DIR, path.join(process.cwd(), "src/seed/recipes")].filter((p): p is string => Boolean(p) && fs.existsSync(/*turbopackIgnore: true*/ p!));
+  // src/seed/composants : les fiches-composants (protéines, féculents, légumes, sauces, src/lib/components).
+  const candidates = [process.env.MIJOTE_RECIPES_DIR, path.join(process.cwd(), "src/seed/recipes"), path.join(process.cwd(), "src/seed/composants")].filter((p): p is string => Boolean(p) && fs.existsSync(/*turbopackIgnore: true*/ p!));
   return [...new Set(candidates.map((c) => path.resolve(c)))];
 }
 

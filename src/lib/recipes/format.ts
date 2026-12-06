@@ -1,6 +1,7 @@
 // Format standard d'une recette à importer (fichiers de src/seed/recipes/, ou sortie
 // de l'IA « Crée ou adapte une recette »). Le même schéma sert aux deux.
 import { z } from "zod";
+import { ComponentDecl } from "@/lib/components/core";
 
 export const STEP_KINDS = ["prep", "sear", "braise", "boil", "bake", "rest", "cool"] as const;
 export const NOTE_CATEGORIES = ["taste", "prep", "painful_ingredient", "storage", "reheat", "other"] as const;
@@ -95,6 +96,7 @@ export const RecipeInput = z.object({
     .nullable()
     .optional()
     .describe("Groupes servis séparément (le plat en premier, avec ce qui n'est dans aucun bol), quand la déduction depuis les étapes ne convient pas (src/lib/reserve/groups.ts)"),
+  component: ComponentDecl.nullable().optional().describe("Fiche-composant (protéine, féculent, légume, sauce) cuite à part, pour composer son assiette (src/lib/components)"),
 });
 
 export type RecipeInput = z.infer<typeof RecipeInput>;

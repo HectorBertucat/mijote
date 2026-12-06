@@ -1,0 +1,148 @@
+{
+  "slug": "composant-porc-braise",
+  "name": "Porc braisé en cubes (composant)",
+  "description": "Sauté de porc braisé longtemps au four, sans saisie, juste ail, laurier et bouillon : fondant, il s'améliore en quatre jours et prend le caramel, la moutarde ou la tomate.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "proteine",
+    "porc",
+    "cocotte"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Braisage sans saisie (America's Test Kitchen) : la viande qui dépasse du liquide colore au four.",
+  "tips": "Garde le jus avec le porc : il le garde moelleux. Congèle la moitié dès la cuisson : c'est une tournée sans cuisiner.",
+  "component": {
+    "role": "proteine",
+    "cookedYield": 0.65,
+    "pairs": [
+      "caramel",
+      "moutarde",
+      "tomate",
+      "curry"
+    ]
+  },
+  "ingredients": [
+    {
+      "lineRaw": "2 kg sauté de porc",
+      "item": "Sauté de porc sans os, en cubes",
+      "food": "saute_porc",
+      "grams": 2000,
+      "group": "B"
+    },
+    {
+      "lineRaw": "2 oignons",
+      "item": "Oignons émincés surgelés",
+      "food": "oignon",
+      "grams": 300,
+      "group": "A"
+    },
+    {
+      "lineRaw": "huile",
+      "item": "Huile",
+      "food": "huile",
+      "grams": 15,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "bouillon",
+      "item": "1 cube de bouillon dans 500 ml d'eau, 3 gousses d'ail écrasées, 2 feuilles de laurier",
+      "food": "bouillon_cube",
+      "units": 1,
+      "group": "C",
+      "pantry": true
+    },
+    {
+      "lineRaw": "sel, poivre",
+      "item": "Sel, poivre",
+      "food": "zero",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Bol A : oignons, l'huile à côté. Bol B : porc salé, poivré. Bol C : bouillon, ail, laurier.",
+      "durationMin": 5,
+      "activeMin": 5,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "kind": "braise",
+      "text": "Cocotte sur le grand foyer à 5 : huile, bol A 6 min. Le porc (bol B) et le bol C, porte à frémissement : le porc dépasse un peu. Couvercle entrouvert, au four à 160 °C pendant 1 h 30, remue à mi-cuisson.",
+      "durationMin": 102.5,
+      "activeMin": 13.5,
+      "phases": [
+        {
+          "text": "Huile + bol A, remue",
+          "min": 6,
+          "hobLevel": 5
+        },
+        {
+          "text": "Porc (bol B) + bol C, porte à frémissement",
+          "min": 5,
+          "hobLevel": 7
+        },
+        {
+          "text": "Couvercle entrouvert, au four",
+          "min": 1
+        },
+        {
+          "text": "Ça braise",
+          "min": 44,
+          "wait": true
+        },
+        {
+          "text": "Remue",
+          "min": 1
+        },
+        {
+          "text": "Ça braise encore",
+          "min": 45,
+          "wait": true
+        },
+        {
+          "text": "Sors la cocotte",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "cocotte",
+      "hobLevel": 5,
+      "ovenTemp": 160,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ],
+      "cue": "Le porc se coupe à la cuillère."
+    },
+    {
+      "kind": "cool",
+      "text": "Porc et son jus dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 14.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 12,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "slug": "composant-sauce-tomate",
+  "name": "Sauce tomate basilic (composant)",
+  "description": "Sauce tomate douce au beurre et à l'oignon : pour les boulettes, les saucisses, les pâtes. Elle se garde cinq jours et se congèle.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "sauce",
+    "tomate"
+  ],
+  "fridgeDays": 5,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Sauce tomate au beurre et à l'oignon (Marcella Hazan).",
+  "tips": "La sauce de Marcella Hazan : le beurre adoucit l'acidité de la tomate.",
+  "component": {
+    "role": "sauce",
+    "cookedYield": 0.85,
+    "pairs": [
+      "tomate"
+    ],
+    "portionG": 100
+  },
+  "ingredients": [
+    {
+      "lineRaw": "1 oignon",
+      "item": "Oignon, coupé en deux",
+      "food": "oignon",
+      "grams": 150,
+      "group": "A"
+    },
+    {
+      "lineRaw": "50 g beurre",
+      "item": "Beurre",
+      "food": "beurre",
+      "grams": 50,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "1,2 kg pulpe",
+      "item": "Pulpe de tomate (3 boîtes)",
+      "food": "pulpe_tomate",
+      "grams": 1200,
+      "group": "A"
+    },
+    {
+      "lineRaw": "sucre, basilic",
+      "item": "Sucre (1 c. à c.), basilic séché, sel",
+      "food": "sucre",
+      "grams": 5,
+      "group": "A",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "braise",
+      "text": "Grande casserole sur le foyer moyen : pulpe, beurre, oignon coupé en deux, sucre, sel (bol A). Frémissement à 3, à demi couvert, 35 min. Retire l'oignon, basilic.",
+      "durationMin": 35,
+      "activeMin": 5,
+      "phases": [
+        {
+          "text": "Tout le bol A dans la casserole, porte à frémissement",
+          "min": 4,
+          "hobLevel": 7
+        },
+        {
+          "text": "À demi couvert, ça frémit",
+          "min": 30,
+          "hobLevel": 3,
+          "wait": true
+        },
+        {
+          "text": "Retire l'oignon, basilic, goûte",
+          "min": 1
+        }
+      ],
+      "equipmentId": "casserole-18",
+      "equipmentAlt": [
+        "faitout"
+      ],
+      "hobLevel": 7,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Sauce dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 12.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 10,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

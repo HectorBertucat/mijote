@@ -1,0 +1,146 @@
+{
+  "slug": "composant-boeuf-braise",
+  "name": "Bœuf braisé en cubes (composant)",
+  "description": "Paleron ou gîte braisé longtemps au four sans saisie, au vin et au thym : fondant, il se réchauffe parfaitement et prend la sauce chasseur ou tomate.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "proteine",
+    "bœuf",
+    "cocotte"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Braisage sans saisie (America's Test Kitchen), paleron en cubes 2 h à 2 h 30 à 150-160 °C.",
+  "tips": "Long mais sans surveillance : lance-le en premier. Congèle la moitié dès la cuisson.",
+  "component": {
+    "role": "proteine",
+    "cookedYield": 0.62,
+    "pairs": [
+      "chasseur",
+      "tomate",
+      "moutarde"
+    ]
+  },
+  "ingredients": [
+    {
+      "lineRaw": "2 kg paleron",
+      "item": "Paleron ou gîte de bœuf en cubes de 4 cm (demande au boucher de le couper)",
+      "food": "paleron_boeuf",
+      "grams": 2000,
+      "group": "B"
+    },
+    {
+      "lineRaw": "2 oignons",
+      "item": "Oignons émincés surgelés",
+      "food": "oignon",
+      "grams": 300,
+      "group": "A"
+    },
+    {
+      "lineRaw": "huile",
+      "item": "Huile",
+      "food": "huile",
+      "grams": 15,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "vin rouge",
+      "item": "25 cl de vin rouge, 1 cube de bouillon dans 300 ml d'eau, thym, laurier",
+      "food": "vin_blanc_cuit",
+      "grams": 250,
+      "group": "C"
+    },
+    {
+      "lineRaw": "sel, poivre",
+      "item": "Sel, poivre",
+      "food": "zero",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Bol A : oignons, l'huile à côté. Bol B : bœuf salé, poivré. Bol C : vin, bouillon, thym, laurier.",
+      "durationMin": 5,
+      "activeMin": 5,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "kind": "braise",
+      "text": "Cocotte sur le grand foyer à 5 : huile, bol A 6 min. Le bœuf (bol B) et le bol C, porte à frémissement. Couvercle entrouvert, au four à 160 °C pendant 2 h 15, remue à mi-cuisson.",
+      "durationMin": 148.5,
+      "activeMin": 13.5,
+      "phases": [
+        {
+          "text": "Huile + bol A, remue",
+          "min": 6,
+          "hobLevel": 5
+        },
+        {
+          "text": "Bœuf (bol B) + bol C, porte à frémissement",
+          "min": 5,
+          "hobLevel": 7
+        },
+        {
+          "text": "Couvercle entrouvert, au four",
+          "min": 1
+        },
+        {
+          "text": "Ça braise",
+          "min": 67,
+          "wait": true
+        },
+        {
+          "text": "Remue",
+          "min": 1
+        },
+        {
+          "text": "Ça braise encore",
+          "min": 68,
+          "wait": true
+        },
+        {
+          "text": "Sors la cocotte",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "cocotte",
+      "hobLevel": 5,
+      "ovenTemp": 160,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ],
+      "cue": "Le bœuf se coupe à la cuillère."
+    },
+    {
+      "kind": "cool",
+      "text": "Bœuf et son jus dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 14.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 12,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

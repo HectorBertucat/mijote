@@ -5,6 +5,7 @@ import type { IngredientYield } from "@/lib/nutrition/compute";
 import type { Program } from "@/lib/training/program";
 import type { ReserveGroup } from "@/lib/reserve/core";
 import type { ServeDecl } from "@/lib/reserve/groups";
+import type { ComponentDecl } from "@/lib/components/core";
 import { sqliteTable, text, integer, real, blob, primaryKey, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 
 const now = sql`(strftime('%Y-%m-%dT%H:%M:%fZ','now'))`;
@@ -109,6 +110,8 @@ export const recipes = sqliteTable("recipes", {
   parentId: text("parent_id").references((): AnySQLiteColumn => recipes.id, { onDelete: "set null" }),
   // Migration 0011 : groupes servis séparément déclarés par la fiche (sinon déduits, src/lib/reserve/groups.ts).
   serveJson: json<ServeDecl[]>("serve_json"),
+  // Migration 0018 : une fiche-composant (protéine, féculent, légume, sauce) et son rendement (src/lib/components).
+  componentJson: json<ComponentDecl>("component_json"),
   createdAt: text("created_at").notNull().default(now),
   updatedAt: text("updated_at").notNull().default(now),
 });
@@ -386,6 +389,54 @@ export const baseStocks = sqliteTable(
     updatedAt: text("updated_at").notNull().default(now),
   },
   (t) => [index("idx_base_stocks_family").on(t.family, t.status), index("idx_base_stocks_session").on(t.sessionId)]
+);
+
+// Migration 0018 : les composants cuits à part (src/lib/components) : un stock par fiche-composant et
+// par cuisson (session ou « Refaire »). Ce qui reste = la dernière pesée − ce qui en est sorti depuis.
+export const componentStocks = sqliteTable(
+  "component_stocks",
+  {
+    id: text("id").primaryKey(),
+    recipeId: text("recipe_id").references(() => recipes.id, { onDelete: "set null" }),
+    slug: text("slug").notNull(),
+    role: text("role", { enum: ["proteine", "feculent", "legume", "sauce"] }).notNull(),
+    label: text("label").notNull(),
+    sessionId: text("session_id").references(() => cookSessions.id, { onDelete: "set null" }),
+    cookedOn: text("cooked_on").notNull(), // YYYY-MM-DD
+    fridgeDays: integer("fridge_days").notNull(),
+    freezerOk: integer("freezer_ok", { mode: "boolean" }).notNull().default(false),
+    cookedG: real("cooked_g").notNull(), // grammes cuits au départ
+    g: real("g").notNull(), // dernière pesée
+    at: text("at").notNull(), // instant ISO de la dernière pesée
+    estimated: integer("estimated", { mode: "boolean" }).notNull().default(true),
+    kcalG: real("kcal_g"), // kcal par gramme cuit
+    proteinG: real("protein_g"),
+    portionG: real("portion_g"),
+    status: text("status", { enum: ["open", "closed"] }).notNull().default("open"),
+    closedAt: text("closed_at"),
+    createdAt: text("created_at").notNull().default(now),
+    updatedAt: text("updated_at").notNull().default(now),
+  },
+  (t) => [index("idx_component_stocks_status").on(t.status, t.role), index("idx_component_stocks_session").on(t.sessionId)]
+);
+
+/** Ce qu'une personne s'est servi d'un composant (une assiette = plusieurs lignes, même `plate_id`). */
+export const componentTakes = sqliteTable(
+  "component_takes",
+  {
+    id: text("id").primaryKey(),
+    stockId: text("stock_id").notNull().references(() => componentStocks.id, { onDelete: "cascade" }),
+    plateId: text("plate_id").notNull(),
+    personId: text("person_id").notNull().references(() => people.id),
+    at: text("at").notNull(),
+    date: text("date").notNull(),
+    meal: text("meal", { enum: ["breakfast", "lunch", "dinner", "snack"] }).notNull(),
+    grams: real("grams").notNull(),
+    kcal: real("kcal").notNull().default(0),
+    proteinG: real("protein_g").notNull().default(0),
+    foodLogId: text("food_log_id"),
+  },
+  (t) => [index("idx_component_takes_stock").on(t.stockId, t.at), index("idx_component_takes_plate").on(t.plateId), index("idx_component_takes_person").on(t.personId, t.at)]
 );
 
 // ─── 3. Courses, achats, coûts ───

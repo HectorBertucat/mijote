@@ -1,0 +1,119 @@
+{
+  "slug": "composant-cuisses-poulet",
+  "name": "Cuisses de poulet rôties (composant)",
+  "description": "Cuisses désossées au paprika et à l'ail, rôties sur la plaque : la protéine qui reste la plus juteuse au 4e jour. Neutre, elle prend toutes les sauces.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "proteine",
+    "poulet",
+    "four"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Cuisses rôties au four (America's Test Kitchen) ; la cuisse tient mieux au réchauffage que le blanc (gras et collagène).",
+  "tips": "Retire-les à 75 °C à cœur, pas plus. Au micro-ondes : 70 %, couvert, une cuillère d'eau ou de sauce.",
+  "component": {
+    "role": "proteine",
+    "cookedYield": 0.72,
+    "pairs": [
+      "curry",
+      "caramel",
+      "moutarde",
+      "tomate",
+      "yaourt"
+    ]
+  },
+  "ingredients": [
+    {
+      "lineRaw": "1,6 kg cuisses désossées",
+      "item": "Cuisses de poulet désossées (demande au boucher de les désosser), en 2 ou 3 morceaux",
+      "food": "haut_cuisse_poulet",
+      "grams": 1600,
+      "group": "A"
+    },
+    {
+      "lineRaw": "huile",
+      "item": "Huile",
+      "food": "huile",
+      "grams": 20,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "paprika, ail",
+      "item": "Paprika (1 c. à s.), ail en poudre (1 c. à c.), sel, poivre",
+      "food": "zero",
+      "group": "A",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Four à 220 °C. Bol A : cuisses en morceaux, huile, paprika, ail, sel, poivre, mélangés.",
+      "durationMin": 8,
+      "activeMin": 8,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "bake",
+      "text": "Poulet (bol A) étalé en une couche sur la plaque du four, sans entasser, niveau 2 : 28 min à 220 °C, remue à mi-cuisson.",
+      "durationMin": 31.0,
+      "activeMin": 3.0,
+      "phases": [
+        {
+          "text": "Poulet (bol A) étalé, au four",
+          "min": 2
+        },
+        {
+          "text": "Ça rôtit",
+          "min": 14,
+          "wait": true
+        },
+        {
+          "text": "Remue",
+          "min": 0.5
+        },
+        {
+          "text": "Ça finit de rôtir",
+          "min": 14,
+          "wait": true
+        },
+        {
+          "text": "Sors-le",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "oven",
+      "ovenTemp": 220,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Poulet dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 10.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 8,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

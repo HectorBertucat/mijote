@@ -5,7 +5,7 @@
 import { randomUUID } from "crypto";
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne } from "drizzle-orm";
 import type { Db } from "@/lib/db/open";
-import { cookEvents, cookSessions, mealBoxes, mealSlots, people, recipeIngredients, recipes, reserves, reserveServings, weekPlans } from "@/lib/db/schema";
+import { componentStocks, cookEvents, cookSessions, mealBoxes, mealSlots, people, recipeIngredients, recipes, reserves, reserveServings, weekPlans } from "@/lib/db/schema";
 import { DEFAULT_FRIDGE_DAYS, daysBetween, freshness, limitOf, mealAt, type Place } from "@/lib/boxes/core";
 import { portionUnits } from "@/lib/eaters/core";
 import { loadEaters } from "@/lib/eaters/store";
@@ -23,6 +23,7 @@ import { basesToFill, separableBases } from "./bases";
 import { loadKitchen } from "@/lib/kitchen/store";
 import { syncBases } from "./bases-store";
 import { swapRows, type Swap } from "@/lib/feedback/swap";
+import { addStock } from "@/lib/components/store";
 import { sessionSwaps } from "@/lib/feedback/swaps-db";
 import { batchSummary, batchTitle, ESTIMATE_WINDOW_DAYS, estimatedReserve, toEstimate, weighState, type BatchSummary, type WeighState } from "./batch";
 
@@ -146,7 +147,9 @@ export function sessionReserves(db: Db, sessionId: string, now = new Date()): { 
   if (!s?.planJson) return null;
   const plan = s.planJson as SessionPlan;
   const cookedOn = cookedOnOf(s);
-  const models = plan.recipes.map((r) => calcModel(db, r.slug, { scale: r.scale, cookedOn, week: true, extras: plan.extras }, now)).filter((m): m is CalcModel => m != null);
+  // Les composants ont leur stock (src/lib/components) : ils ne se pèsent pas comme un plat.
+  const comps = new Set(db.select({ slug: recipes.slug }).from(recipes).where(isNotNull(recipes.componentJson)).all().map((r) => r.slug));
+  const models = plan.recipes.filter((r) => !comps.has(r.slug)).map((r) => calcModel(db, r.slug, { scale: r.scale, cookedOn, week: true, extras: plan.extras }, now)).filter((m): m is CalcModel => m != null);
   const saved: Record<string, SavedReserve> = {};
   for (const row of db.select().from(reserves).where(eq(reserves.sessionId, sessionId)).all()) {
     if (!row.recipeId) continue;
@@ -699,7 +702,11 @@ export function ensureEstimates(db: Db, now = new Date()): number {
   const slugs = [...new Set(rows.flatMap((r) => planOf(r).map((x) => x.slug)))];
   const ids = new Map(slugs.length ? db.select({ id: recipes.id, slug: recipes.slug }).from(recipes).where(inArray(recipes.slug, slugs)).all().map((r) => [r.slug, r.id]) : []);
   const sessions = rows.map((r) => ({ id: r.id, cookedOn: cookedOnOf(r), endedAt: r.endedAt!, cooked: cooked.has(r.id), recipeIds: planOf(r).map((x) => ids.get(x.slug)).filter((x): x is string => !!x) }));
-  const existing = db.select({ recipeId: reserves.recipeId, cookedOn: reserves.cookedOn }).from(reserves).where(gte(reserves.cookedOn, addDays(since, -1))).all();
+  // Un composant cuit (src/lib/components) devient un stock au frigo, pas un plat en réserve.
+  const existing = [
+    ...db.select({ recipeId: reserves.recipeId, cookedOn: reserves.cookedOn }).from(reserves).where(gte(reserves.cookedOn, addDays(since, -1))).all(),
+    ...db.select({ recipeId: componentStocks.recipeId, cookedOn: componentStocks.cookedOn }).from(componentStocks).where(gte(componentStocks.cookedOn, addDays(since, -1))).all(),
+  ];
   const todo = toEstimate(sessions, existing, today);
   if (!todo.length) return 0;
   const at = now.toISOString();
@@ -710,6 +717,10 @@ export function ensureEstimates(db: Db, now = new Date()): number {
       const r = t.select().from(recipes).where(eq(recipes.id, recipeId)).get();
       const inPlan = r && planOf(s).find((x) => x.slug === r.slug);
       if (!r || !inPlan) continue;
+      if (r.componentJson) {
+        addStock(t, { slug: r.slug, scale: inPlan.scale, cookedOn: cookedOnOf(s), sessionId }, now);
+        continue;
+      }
       const model = calcModel(t, r.slug, { scale: inPlan.scale, cookedOn: cookedOnOf(s), week: true, swaps: sessionSwaps(t, sessionId, recipeId), extras: (s.planJson as SessionPlan | null)?.extras }, now);
       if (!model) continue;
       const { groups, counts } = estimatedReserve(model, at);

@@ -1,0 +1,149 @@
+{
+  "slug": "composant-sauce-tikka",
+  "name": "Sauce tikka (composant)",
+  "description": "Sauce tomate au beurre, aux épices douces et à la crème, mixée lisse : elle change n'importe quel poulet en curry.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "sauce",
+    "curry"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Sauce du butter chicken (RecipeTin Eats), sans citron.",
+  "tips": "100 g par assiette. Se congèle en portions.",
+  "component": {
+    "role": "sauce",
+    "cookedYield": 0.9,
+    "pairs": [
+      "curry"
+    ],
+    "portionG": 100
+  },
+  "ingredients": [
+    {
+      "lineRaw": "2 oignons",
+      "item": "Oignons, émincés",
+      "food": "oignon",
+      "grams": 300,
+      "group": "A"
+    },
+    {
+      "lineRaw": "ail, gingembre",
+      "item": "Ail coupé surgelé (1 c. à s.), gingembre frais râpé",
+      "food": "gingembre",
+      "grams": 25,
+      "group": "A"
+    },
+    {
+      "lineRaw": "40 g beurre",
+      "item": "Beurre",
+      "food": "beurre",
+      "grams": 40,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "épices",
+      "item": "Garam masala (2 c. à s.), paprika (1 c. à s.), cumin",
+      "food": "zero",
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "800 g pulpe",
+      "item": "Pulpe de tomate (2 boîtes)",
+      "food": "pulpe_tomate",
+      "grams": 800,
+      "group": "B"
+    },
+    {
+      "lineRaw": "miel",
+      "item": "Miel",
+      "food": "miel",
+      "grams": 15,
+      "group": "B",
+      "pantry": true
+    },
+    {
+      "lineRaw": "20 cl crème",
+      "item": "Crème légère 15 %",
+      "food": "creme_legere",
+      "grams": 200,
+      "group": "C"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Bol A : oignons émincés, ail, gingembre, épices, le beurre à côté. Bol B : pulpe, miel. Bol C : crème.",
+      "durationMin": 8,
+      "activeMin": 8,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "kind": "braise",
+      "text": "Grande casserole sur le foyer moyen à 5 : beurre, bol A 8 min. Bol B, à demi couvert à 3 pendant 12 min. Mixe lisse, puis la crème (bol C).",
+      "durationMin": 23,
+      "activeMin": 12,
+      "phases": [
+        {
+          "text": "Beurre + bol A, remue",
+          "min": 8,
+          "hobLevel": 5
+        },
+        {
+          "text": "Bol B, à demi couvert",
+          "min": 1,
+          "hobLevel": 3
+        },
+        {
+          "text": "La sauce mijote",
+          "min": 11,
+          "hobLevel": 3,
+          "wait": true
+        },
+        {
+          "text": "Mixe lisse, crème (bol C)",
+          "min": 3
+        }
+      ],
+      "equipmentId": "casserole-18",
+      "equipmentAlt": [
+        "faitout"
+      ],
+      "hobLevel": 5,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Sauce dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 12.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 10,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

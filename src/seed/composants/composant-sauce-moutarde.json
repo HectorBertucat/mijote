@@ -1,0 +1,129 @@
+{
+  "slug": "composant-sauce-moutarde",
+  "name": "Sauce crème-moutarde (composant)",
+  "description": "Crème légère, moutarde à l'ancienne et échalote : pour le porc, les saucisses, le poulet. Trois jours au frigo, ne se congèle pas.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "sauce"
+  ],
+  "fridgeDays": 3,
+  "freezerOk": false,
+  "status": "to_try",
+  "source": "Sauce moutarde à la crème, moutarde ajoutée hors du feu.",
+  "tips": "La moutarde hors du feu garde son piquant. Réchauffe doucement (50 %) : la crème tranche si elle bout.",
+  "component": {
+    "role": "sauce",
+    "cookedYield": 0.9,
+    "pairs": [
+      "moutarde"
+    ],
+    "portionG": 60
+  },
+  "ingredients": [
+    {
+      "lineRaw": "1 échalote",
+      "item": "Échalote, émincée",
+      "food": "echalote",
+      "grams": 40,
+      "group": "A"
+    },
+    {
+      "lineRaw": "beurre",
+      "item": "Beurre",
+      "food": "beurre",
+      "grams": 15,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "40 cl crème",
+      "item": "Crème légère 15 %",
+      "food": "creme_legere",
+      "grams": 400,
+      "group": "B"
+    },
+    {
+      "lineRaw": "bouillon",
+      "item": "1/2 cube de bouillon dans 100 ml d'eau",
+      "food": "bouillon_cube",
+      "units": 0.5,
+      "group": "B",
+      "pantry": true
+    },
+    {
+      "lineRaw": "moutarde",
+      "item": "Moutarde à l'ancienne (2 c. à s.) et moutarde forte (1 c. à s.), hors du feu",
+      "food": "moutarde",
+      "grams": 60,
+      "group": "C"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Bol A : échalote émincée, le beurre à côté. Bol B : crème, bouillon. Bol C : moutardes.",
+      "durationMin": 4,
+      "activeMin": 4,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "kind": "braise",
+      "text": "Petite casserole à 4 : beurre, échalote (bol A) 3 min. Bol B, frémissement 5 min. Hors du feu, les moutardes (bol C).",
+      "durationMin": 9,
+      "activeMin": 4,
+      "phases": [
+        {
+          "text": "Beurre + bol A, remue",
+          "min": 3,
+          "hobLevel": 4
+        },
+        {
+          "text": "Bol B, frémissement",
+          "min": 5,
+          "hobLevel": 3,
+          "wait": true
+        },
+        {
+          "text": "Hors du feu : moutardes (bol C)",
+          "min": 1
+        }
+      ],
+      "equipmentId": "casserole-16",
+      "equipmentAlt": [
+        "casserole-18"
+      ],
+      "hobLevel": 4,
+      "bowls": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Sauce dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 10.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 8,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "slug": "composant-filets-poulet",
+  "name": "Filets de poulet rôtis en gros morceaux (composant)",
+  "description": "Filets coupés en 3, marinés au yaourt, rôtis vite et chaud : ils restent tendres s'ils ne cuisent pas trop. À napper de sauce au réchauffage.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "proteine",
+    "poulet",
+    "four"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Blanc de poulet rôti à four chaud et marinade au yaourt (rendement USDA ≈ 0,72-0,75).",
+  "tips": "16 min, pas plus : sortis à 70 °C à cœur, ils finissent de cuire en reposant. Toujours avec une sauce au réchauffage.",
+  "component": {
+    "role": "proteine",
+    "cookedYield": 0.75,
+    "pairs": [
+      "yaourt",
+      "curry",
+      "chasseur",
+      "tomate"
+    ]
+  },
+  "ingredients": [
+    {
+      "lineRaw": "1,5 kg filets",
+      "item": "Filets de poulet, coupés en 3",
+      "food": "filet_poulet",
+      "grams": 1500,
+      "group": "A"
+    },
+    {
+      "lineRaw": "150 g yaourt",
+      "item": "Yaourt nature, pour la marinade",
+      "food": "yaourt",
+      "grams": 150,
+      "group": "A"
+    },
+    {
+      "lineRaw": "huile",
+      "item": "Huile",
+      "food": "huile",
+      "grams": 15,
+      "group": "A",
+      "pantry": true
+    },
+    {
+      "lineRaw": "épices",
+      "item": "Sel, poivre, paprika, herbes",
+      "food": "zero",
+      "group": "A",
+      "pantry": true
+    }
+  ],
+  "steps": [
+    {
+      "kind": "prep",
+      "text": "Four à 220 °C. Bol A : filets coupés en 3, yaourt, huile, sel, poivre, paprika, herbes, mélangés.",
+      "durationMin": 8,
+      "activeMin": 8,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "bake",
+      "text": "Poulet (bol A) étalé en une couche sur la plaque du four, sans entasser, niveau 2 : 16 min à 220 °C.",
+      "durationMin": 18.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Poulet (bol A) étalé, au four",
+          "min": 2
+        },
+        {
+          "text": "Ça rôtit",
+          "min": 16,
+          "wait": true
+        },
+        {
+          "text": "Sors-le",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "oven",
+      "ovenTemp": 220,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Poulet dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 10.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 8,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

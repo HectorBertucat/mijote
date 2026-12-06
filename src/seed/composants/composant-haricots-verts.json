@@ -1,0 +1,95 @@
+{
+  "slug": "composant-haricots-verts",
+  "name": "Haricots verts croquants (composant)",
+  "description": "Haricots verts 4 min à l'eau bouillante puis refroidis : ils restent verts et croquants quatre jours.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "legume"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Haricots verts blanchis puis refroidis (ils gardent leur couleur et leur croquant).",
+  "tips": "Surgelés extra-fins : rien à équeuter, 5 min au lieu de 4.",
+  "component": {
+    "role": "legume",
+    "cookedYield": 1.0,
+    "pairs": [],
+    "portionG": 150
+  },
+  "ingredients": [
+    {
+      "lineRaw": "1 kg haricots verts",
+      "item": "Haricots verts (frais équeutés, ou surgelés extra-fins)",
+      "food": "haricots_verts",
+      "grams": 1000,
+      "group": "A"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "boil",
+      "text": "Faitout d'eau salée à 9. Haricots verts (bol A) 4 min dès la reprise de l'ébullition. Égoutte et passe-les à l'eau froide.",
+      "durationMin": 16.0,
+      "activeMin": 3.0,
+      "phases": [
+        {
+          "text": "Faitout d'eau, couvercle, niveau 9",
+          "min": 0.5,
+          "hobLevel": 9
+        },
+        {
+          "text": "L'eau chauffe",
+          "min": 9,
+          "hobLevel": 9,
+          "wait": true
+        },
+        {
+          "text": "Haricots verts (bol A)",
+          "min": 0.5,
+          "hobLevel": 9
+        },
+        {
+          "text": "Ils cuisent",
+          "min": 4,
+          "hobLevel": 9,
+          "wait": true
+        },
+        {
+          "text": "Égoutte, eau froide",
+          "min": 2
+        }
+      ],
+      "equipmentId": "faitout",
+      "equipmentAlt": [
+        "cocotte"
+      ],
+      "hobLevel": 9,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Haricots verts dans une boîte large, couvercle posé sans fermer : qu'il refroidisse en moins de 2 h, puis ferme et frigo.",
+      "durationMin": 7.5,
+      "activeMin": 2.5,
+      "phases": [
+        {
+          "text": "Dans une boîte large, couvercle posé",
+          "min": 2
+        },
+        {
+          "text": "Il refroidit",
+          "min": 5,
+          "wait": true
+        },
+        {
+          "text": "Ferme, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "slug": "composant-riz",
+  "name": "Riz basmati (composant)",
+  "description": "Riz cuit à l'absorption, étalé pour refroidir vite. Se réchauffe avec un glaçon posé dessus.",
+  "servingsUnits": 10,
+  "tags": [
+    "composant",
+    "feculent",
+    "riz"
+  ],
+  "fridgeDays": 4,
+  "freezerOk": true,
+  "status": "to_try",
+  "source": "Riz à l'absorption (1,5 fois son volume d'eau) ; refroidissement rapide (FSA) ; astuce du glaçon (America's Test Kitchen).",
+  "tips": "Le riz se refroidit vite (moins d'une heure) : c'est lui le plus fragile. Au réchauffage : un glaçon posé dessus, 1 min.",
+  "component": {
+    "role": "feculent",
+    "cookedYield": 2.5,
+    "pairs": []
+  },
+  "ingredients": [
+    {
+      "lineRaw": "600 g riz basmati",
+      "item": "Riz basmati, rincé",
+      "food": "riz_basmati",
+      "grams": 600,
+      "group": "A"
+    }
+  ],
+  "steps": [
+    {
+      "kind": "boil",
+      "text": "Riz (bol A) dans le faitout avec 900 ml d'eau salée : ébullition à 9, couvert à 1 pendant 11 min, 5 min de repos sans ouvrir. Égrène.",
+      "durationMin": 22.5,
+      "activeMin": 1.5,
+      "phases": [
+        {
+          "text": "Riz (bol A) + 900 ml d'eau salée, couvercle, niveau 9",
+          "min": 0.5,
+          "hobLevel": 9
+        },
+        {
+          "text": "L'eau chauffe",
+          "min": 5,
+          "hobLevel": 9,
+          "wait": true
+        },
+        {
+          "text": "Dès que ça bout : niveau 1, couvert",
+          "min": 0.5,
+          "hobLevel": 1
+        },
+        {
+          "text": "Le riz cuit sans ouvrir",
+          "min": 11,
+          "hobLevel": 1,
+          "wait": true
+        },
+        {
+          "text": "Hors du feu, repos",
+          "min": 5,
+          "wait": true
+        },
+        {
+          "text": "Égrène",
+          "min": 0.5
+        }
+      ],
+      "equipmentId": "faitout",
+      "equipmentAlt": [
+        "casserole-18"
+      ],
+      "hobLevel": 9,
+      "bowls": [
+        "A"
+      ]
+    },
+    {
+      "kind": "cool",
+      "text": "Riz étalé en couche fine dans un grand plat : qu'il refroidisse en moins d'une heure, puis boîte et frigo.",
+      "durationMin": 12.0,
+      "activeMin": 2.0,
+      "phases": [
+        {
+          "text": "Étalé dans un grand plat",
+          "min": 1.5
+        },
+        {
+          "text": "Il refroidit",
+          "min": 10,
+          "wait": true
+        },
+        {
+          "text": "En boîte, frigo",
+          "min": 0.5
+        }
+      ]
+    }
+  ]
+}

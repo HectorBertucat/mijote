@@ -54,6 +54,14 @@ export default async function Plats({ searchParams }: { searchParams: Promise<{ 
               : "Rien en réserve. Après la session, on pèse chaque récipient et je dis combien de portions pour chacun."}
           </p>
         )}
+        <div className="flex flex-wrap gap-2">
+          <Link href="/assiette" className={buttonClass({ variant: "secondary", size: "sm" })}>
+            Compose ton assiette
+          </Link>
+          <Link href="/composants" className={buttonClass({ variant: "quiet", size: "sm" })}>
+            Tournées de composants
+          </Link>
+        </div>
         {people.length > 1 && (
           <nav aria-label="Pour qui" className="inline-flex w-fit gap-0.5 rounded-[8px] border border-line bg-surface-2 p-[3px]">
             {people.map((p) => {

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Icon } from "@/components/ui";
 import { PendingButton } from "@/components/semaine/PendingButton";
 import type { PackCard } from "@/lib/packs/store";
@@ -18,7 +19,13 @@ export function Packs({ cards, current, form }: { cards: PackCard[]; current: st
         <h2 id="packs-titre" className="text-h2">
           Packs prêts
         </h2>
-        <p className="max-w-[60ch] text-small text-ink-2">Des plats qui vont ensemble, à leurs quantités, vérifiés pour ta cuisine : une seule session, rien à choisir.</p>
+        <p className="max-w-[60ch] text-small text-ink-2">
+          Des plats qui vont ensemble, à leurs quantités, vérifiés pour ta cuisine : une seule session, rien à choisir. Plutôt plusieurs petites sessions et choisir au repas ?{" "}
+          <Link href="/composants" className="font-bold text-ink underline">
+            Les tournées de composants
+          </Link>
+          .
+        </p>
       </div>
       <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {cards.map((c) => {
