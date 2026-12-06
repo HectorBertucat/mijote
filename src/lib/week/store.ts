@@ -283,6 +283,16 @@ function updateSel(db: Db, weekStart: string, fn: (sel: WeekSel[]) => { slug: st
 }
 
 /** Change le multiplicateur d'unités d'une recette (par pas de FACTORS). */
+/**
+ * Remplace les recettes de la semaine par celles-ci, à leurs multiplicateurs (un pack de recettes :
+ * src/lib/packs), puis répartit les repas. Les quantités ne sont pas recalculées.
+ */
+export function setSelection(db: Db, weekStart: string, sel: { slug: string; factor: number }[]) {
+  const w = loadWeek(db, weekStart);
+  writeSelection(db, w.planId, library(db), sel);
+  reassign(db, weekStart);
+}
+
 export function setFactor(db: Db, weekStart: string, slug: string, factor: number) {
   if (!isFactor(factor)) throw new Error("Multiplicateur hors des pas prévus.");
   updateSel(db, weekStart, (sel) => sel.map((x) => (x.slug === slug ? { ...x, factor } : x)));

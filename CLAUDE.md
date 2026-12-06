@@ -35,6 +35,7 @@ Appli web auto-hébergée de batch cooking pour un foyer (N personnes) : recette
 | Dessins manquants | `pnpm illus:coverage` |
 | Audit du planificateur (paires et triplets, cuisines fictives ; `--tout`, `--paires`) | `pnpm plan:audit` |
 | Recettes à une quantité donnée (fournées, débordements ; `--db`, `--portions`) | `pnpm plan:volume` |
+| Packs de recettes (vérifier ; `--db`, `--pack`, `--max`) | `pnpm plan:packs` |
 | Journal (vérifier, afficher ; `--fold` sur main) | `pnpm changelog` |
 
 ## Où regarder
@@ -48,6 +49,7 @@ Appli web auto-hébergée de batch cooking pour un foyer (N personnes) : recette
 | Nutrition | `src/lib/nutrition/` (incrémenter `NUTRITION_VERSION` si le calcul change) |
 | Fiche recette, bibliothèque | `src/app/recettes/`, `src/components/fiche/` (bloc à filet, chiffres de tête, tableau d'ingrédients), `src/components/RecipeParts.tsx` (`StepItem`) |
 | Goûts, variantes réelles | `src/lib/feedback/` (purs : `core.ts` retours, pastilles et points de la Semaine ; `swap.ts` ingrédient remplacé ; `adjust.ts` ajustements d'après les retours, bornes de protéines ; `read.ts` lectures ; `store.ts` : retour, remplacement, variante), `src/components/feedback/`, docs/recettes.md § Goûts |
+| Packs de recettes (combinaisons prêtes pour une session, « Prendre ce pack ») | `src/lib/packs/` (`core.ts` pur : format, portions ; `store.ts` : lecture de `packs/*.json`, durée planifiée, prise), `src/components/semaine/Packs.tsx`, docs/recettes.md § Packs |
 | Semaine | `src/lib/week/` (`period.ts` : période du … au …, 14 jours au plus ; `fit.ts` pur : adéquation des recettes et de la sélection aux repères, pastilles, suggestion), `src/components/semaine/` (`Fit.tsx`) |
 | Courses | `src/lib/shopping/` (`merge.ts` pur : un même aliment en une ligne, unité commune, détail par recette), catalogue `src/lib/chronocatalog.ts` (`catalogEnabled()`) |
 | Session | `src/lib/session/` (`planner.ts` ; purs : `capacity.ts` volumes et bases communes, `batches.ts` fournées à la quantité réelle, `attention.ts` mains/surveille/libre, `containers.ts` bols de prep, `audit.ts` ; `guide.ts` : bouton principal, retour par personne, fil en cours / en fond / ensuite, minuteur qui sonne, attention et rappels ; `text.ts` : titres, bols cités, ingrédients d'une étape ; `products.ts` : ce que fait et reprend chaque étape ; `sheet.ts` : reprises nommées, fenêtre d'une recette ; `flow.ts` pour la vue simple ; `state.ts` : journal, prérequis, prochaine étape), `src/components/session/` (`Simple.tsx` par défaut, vue détaillée `?vue=detail`, `guide.tsx` : pastilles de bol et de produit, fil, gestes des minuteurs ; `RecipeSheet.tsx` : la fenêtre d'une recette), docs/session.md (les règles, les champs du plan) |

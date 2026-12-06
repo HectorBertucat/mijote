@@ -90,3 +90,15 @@ Chaque aliment et chaque geste a son dessin animé. `pnpm illus:coverage` liste,
 pnpm test            # dont tests/phases.test.ts : les fiches de src/seed/recipes
 pnpm plan:audit      # le planificateur sur toutes les paires de recettes
 ```
+
+## Packs
+
+Un pack réunit au moins deux recettes qui vont ensemble pour une même session, à leurs quantités : on ne mange pas la même chose toute la semaine, et on n'a rien à choisir. C'est un fichier `packs/<slug>.json` d'un dossier de recettes (`src/seed/recipes/packs`, ou `MIJOTE_RECIPES_DIR/packs` pour une instance, qui gagne sur un même slug) :
+
+```json
+{ "slug": "mijotes", "name": "Mijotés", "description": "…", "portions": 28,
+  "recipes": [{ "slug": "chasseur", "factor": 1 }, { "slug": "colombo", "factor": 1.2 }],
+  "tips": "Le colombo mijote pendant que le four enchaîne…" }
+```
+
+La Semaine montre chaque pack (portions à la part de base du foyer, durée de la session planifiée avec la cuisine réelle, ce qui ne tiendrait pas) ; « Prendre ce pack » remplace les plats de la semaine à ces quantités et répartit les repas. `pnpm plan:packs` vérifie chaque pack : recettes présentes, portions visées, session sans erreur ni récipient qui déborde, durée maximale (`--max`, 180 min par défaut).

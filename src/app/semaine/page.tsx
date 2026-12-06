@@ -36,7 +36,9 @@ import { WeekNutrition } from "@/components/WeekNutrition";
 import { dayRefOf, weekNutrition } from "@/lib/week/nutrition";
 import { SubmitButton } from "@/components/SubmitButton";
 import { PendingMark } from "@/components/PendingMark";
-import { addAction, clearAction, extraAction, factorAction, ignoreMissingAction, proposeAction, removeAction, weekListAction } from "./actions";
+import { addAction, clearAction, extraAction, factorAction, ignoreMissingAction, packAction, proposeAction, removeAction, weekListAction } from "./actions";
+import { Packs } from "@/components/semaine/Packs";
+import { listPacks } from "@/lib/packs/store";
 import { ofName } from "@/lib/session/people";
 
 export const dynamic = "force-dynamic";
@@ -258,6 +260,17 @@ export default async function Semaine({ searchParams }: { searchParams: Promise<
           {flash}
         </p>
       )}
+
+      <Packs
+        cards={listPacks(db)}
+        current={selected.map((r) => r.slug)}
+        form={(slug, children) => (
+          <form action={packAction}>
+            {keep({ pack: slug })}
+            {children}
+          </form>
+        )}
+      />
 
       {/* 4/8 : la semaine choisie à gauche, la bibliothèque à droite. */}
       <div className="mt-12 grid gap-12 lg:mt-18 lg:grid-cols-12 lg:gap-6">
@@ -617,6 +630,7 @@ function flashText(done: string | undefined, bySlug: Map<string, { name: string 
     return s.length ? `Semaine proposée : ${s.map(name).join(", ")}.` : "Personne ne mange à la maison ou au bureau : rien à proposer.";
   }
   if (kind === "swap") return b ? `${name(b)} remplace ${name(a)}.` : `Pas d’autre plat pour remplacer ${name(a)}.`;
+  if (kind === "pack") return `Pack pris : ses plats remplacent ceux de la semaine, à leurs quantités.`;
   if (kind === "clear") return "Plats retirés : la semaine est vide.";
   if (kind === "ignore") return "Repas sans plat ignorés pour cette période : l’accueil ne les signale plus.";
   if (kind === "unignore") return "Avertissement rétabli : l’accueil signale à nouveau les repas sans plat.";
