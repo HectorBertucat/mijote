@@ -17,7 +17,7 @@ import { startShoppingList } from "@/lib/shopping/build";
 import { defaultPeriod, isDay, periodLabel } from "@/lib/week/period";
 import { compactTastes } from "@/lib/feedback/read";
 import { addRecipe, library, loadSelection, loadTastes, loadWeek, periodPlans, removeRecipe, weekList } from "@/lib/week/store";
-import { buildContext, checkAction, KIND_LABEL, pageLine, pickModel, reviewToolCalls, toolDefinitions, type ActionCard, type AssistantAction, type PageContext, type Snapshot } from "./core";
+import { buildContext, checkAction, KIND_LABEL, pageLine, pickModel, reviewToolCalls, toolDefinitions, type ActionCard, type ActionInput, type AssistantAction, type PageContext, type Snapshot } from "./core";
 
 export type AssistantRow = typeof assistantMessages.$inferSelect;
 
@@ -178,80 +178,90 @@ export function applyAssistantAction(db: Db, personId: string, id: string, index
     return { ok: false, message: check.reason };
   }
   try {
-    let message = "Fait.";
-    let href: string | undefined;
-    const x = a.input;
-    switch (x.kind) {
-      case "ajouter_recette":
-        addRecipe(db, weekStart, x.slug);
-        message = "Recette ajoutée à la semaine : les parts sont recalculées.";
-        href = `/semaine?w=${weekStart}`;
-        break;
-      case "retirer_recette":
-        removeRecipe(db, weekStart, x.slug);
-        message = "Recette retirée de la semaine.";
-        href = `/semaine?w=${weekStart}`;
-        break;
-      case "ajouter_habitude":
-        saveHabit(db, x.personId, { label: x.label, meal: x.meal, weekdays: [...new Set(x.weekdays)], items: x.items });
-        message = "Habitude ajoutée : le repère des repas suit.";
-        href = "/sante/habitudes";
-        break;
-      case "retirer_habitude":
-        removeHabit(db, x.personId, x.habitId);
-        message = "Habitude retirée.";
-        href = "/sante/habitudes";
-        break;
-      case "manger_boite": {
-        const e = eatBox(db, x.boxId, x.personId, now);
-        message = `Noté au journal : ${Math.round(e.kcal)} kcal.`;
-        href = "/plats";
-        break;
-      }
-      case "course_decaler":
-        editSession(db, personId, x.sessionId, { date: x.date }, now);
-        message = "Séance déplacée : la montre suit à la prochaine synchro.";
-        href = "/sante/course";
-        break;
-      case "course_raccourcir":
-        editSession(db, personId, x.sessionId, { minutes: Math.round(x.minutes) }, now);
-        message = "Séance raccourcie.";
-        href = "/sante/course";
-        break;
-      case "course_remplacer":
-        editSession(db, personId, x.sessionId, { kind: x.type, minutes: Math.round(x.minutes) }, now);
-        message = "Séance remplacée.";
-        href = "/sante/course";
-        break;
-      case "course_sorties":
-      case "course_fc": {
-        const p = getRunProfile(db, personId);
-        if (!p) throw new Error("Le module Course n'est pas activé.");
-        const patch = x.kind === "course_sorties" ? { perWeek: Math.round(x.perWeek) } : { hrMax: x.hrMax != null ? Math.round(x.hrMax) : p.hrMax, hrRest: x.hrRest != null ? Math.round(x.hrRest) : p.hrRest, hrThreshold: x.hrThreshold != null ? Math.round(x.hrThreshold) : p.hrThreshold, thresholdSource: x.hrThreshold != null ? ("saisie" as const) : p.thresholdSource };
-        saveRunSettings(db, personId, { ...settingsOf(p), ...patch }, todayParis(now));
-        message = x.kind === "course_sorties" ? "Nombre de sorties changé : le plan est recalculé." : "Fréquences enregistrées : zones et alertes recalculées.";
-        href = "/sante/course";
-        break;
-      }
-      case "course_decharge":
-        setWeekOverride(db, personId, { weekStart: x.weekStart, deload: true });
-        message = "Semaine de décharge posée.";
-        href = "/sante/course";
-        break;
-      case "faire_courses": {
-        const w = loadWeek(db, weekStart);
-        const sel = loadSelection(db, w.planId);
-        const listId = startShoppingList(db, sel.map((s) => s.slug), { weekPlanId: w.planId, scales: Object.fromEntries(sel.map((s) => [s.slug, s.factor])), extras: Object.assign({}, ...sel.map((s) => s.extras)) });
-        message = "Liste de courses lancée.";
-        href = `/courses/${listId}`;
-        break;
-      }
-    }
+    const { message, href } = executeAction(db, personId, a.input, weekStart, now);
     setAction(db, row, index, { status: "applied", check, result: message, href });
     return { ok: true, message, href };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Action impossible." };
   }
+}
+
+/**
+ * Exécute une action déjà vérifiée, avec les fonctions de l'interface (semaine, habitudes, frigo, courses,
+ * plan de course). Partagé par l'assistant et le serveur MCP (src/lib/mcp/proposals.ts). Lève une erreur
+ * si l'exécution échoue. `personId` : la personne qui parle (les actions de course sont les siennes).
+ */
+export function executeAction(db: Db, personId: string, input: ActionInput, weekStart: string, now = new Date()): { message: string; href?: string } {
+  let message = "Fait.";
+  let href: string | undefined;
+  const x = input;
+  switch (x.kind) {
+    case "ajouter_recette":
+      addRecipe(db, weekStart, x.slug);
+      message = "Recette ajoutée à la semaine : les parts sont recalculées.";
+      href = `/semaine?w=${weekStart}`;
+      break;
+    case "retirer_recette":
+      removeRecipe(db, weekStart, x.slug);
+      message = "Recette retirée de la semaine.";
+      href = `/semaine?w=${weekStart}`;
+      break;
+    case "ajouter_habitude":
+      saveHabit(db, x.personId, { label: x.label, meal: x.meal, weekdays: [...new Set(x.weekdays)], items: x.items });
+      message = "Habitude ajoutée : le repère des repas suit.";
+      href = "/sante/habitudes";
+      break;
+    case "retirer_habitude":
+      removeHabit(db, x.personId, x.habitId);
+      message = "Habitude retirée.";
+      href = "/sante/habitudes";
+      break;
+    case "manger_boite": {
+      const e = eatBox(db, x.boxId, x.personId, now);
+      message = `Noté au journal : ${Math.round(e.kcal)} kcal.`;
+      href = "/plats";
+      break;
+    }
+    case "course_decaler":
+      editSession(db, personId, x.sessionId, { date: x.date }, now);
+      message = "Séance déplacée : la montre suit à la prochaine synchro.";
+      href = "/sante/course";
+      break;
+    case "course_raccourcir":
+      editSession(db, personId, x.sessionId, { minutes: Math.round(x.minutes) }, now);
+      message = "Séance raccourcie.";
+      href = "/sante/course";
+      break;
+    case "course_remplacer":
+      editSession(db, personId, x.sessionId, { kind: x.type, minutes: Math.round(x.minutes) }, now);
+      message = "Séance remplacée.";
+      href = "/sante/course";
+      break;
+    case "course_sorties":
+    case "course_fc": {
+      const p = getRunProfile(db, personId);
+      if (!p) throw new Error("Le module Course n'est pas activé.");
+      const patch = x.kind === "course_sorties" ? { perWeek: Math.round(x.perWeek) } : { hrMax: x.hrMax != null ? Math.round(x.hrMax) : p.hrMax, hrRest: x.hrRest != null ? Math.round(x.hrRest) : p.hrRest, hrThreshold: x.hrThreshold != null ? Math.round(x.hrThreshold) : p.hrThreshold, thresholdSource: x.hrThreshold != null ? ("saisie" as const) : p.thresholdSource };
+      saveRunSettings(db, personId, { ...settingsOf(p), ...patch }, todayParis(now));
+      message = x.kind === "course_sorties" ? "Nombre de sorties changé : le plan est recalculé." : "Fréquences enregistrées : zones et alertes recalculées.";
+      href = "/sante/course";
+      break;
+    }
+    case "course_decharge":
+      setWeekOverride(db, personId, { weekStart: x.weekStart, deload: true });
+      message = "Semaine de décharge posée.";
+      href = "/sante/course";
+      break;
+    case "faire_courses": {
+      const w = loadWeek(db, weekStart);
+      const sel = loadSelection(db, w.planId);
+      const listId = startShoppingList(db, sel.map((s) => s.slug), { weekPlanId: w.planId, scales: Object.fromEntries(sel.map((s) => [s.slug, s.factor])), extras: Object.assign({}, ...sel.map((s) => s.extras)) });
+      message = "Liste de courses lancée.";
+      href = `/courses/${listId}`;
+      break;
+    }
+  }
+  return { message, href };
 }
 
 export function dismissAssistantAction(db: Db, personId: string, id: string, index: number) {
