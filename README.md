@@ -93,6 +93,7 @@ Mieux vaut les connaître avant d'installer :
 - [Course](docs/course.md) : fondations du futur module de course à pied (zones, charge, plan de reprise)
 - [IA](docs/ia.md) : fonctions, vérifications, coûts mesurés
 - [Catalogue](docs/catalogue.md) : brancher un magasin
+- [Serveur MCP](docs/mcp.md) : lire le foyer et proposer des actions depuis un autre outil, avec un jeton
 - [Modèle de données](docs/schema.md)
 
 ## Technique

@@ -15,6 +15,7 @@ L'IA (API Claude, sorties JSON structurées) **rédige et propose** derrière de
 |---|---|---|
 | Ajuster / Atelier / Importer | une recette complète | ingrédients connus de la table nutritionnelle, macros recalculées, équipement réel, sous-étapes, doublons de la bibliothèque, produits du catalogue |
 | Assistant (partout, ⌘I) | une réponse en flux et des actions typées (ajouter ou retirer une recette de la semaine, ajouter ou retirer une habitude hors batch, manger une boîte, lancer les courses) | `checkAction` : existence (recette, personne, habitude, boîte), bornes (4 recettes, aliments de la table, grammes, jours), cohérence nutritionnelle (la journée ne dépasse pas la cible de plus de 300 kcal, pas de deuxième shaker) ; chiffres des cartes calculés par le code ; la personne applique d'un geste, l'action est revérifiée puis exécutée par les fonctions de l'interface |
+| Client MCP (`/api/mcp`, jeton porteur) | les mêmes actions typées que l'assistant, et des objectifs | les mêmes contrôles (`checkAction`, bornes du coach) à la proposition et à la confirmation ; rien ne s'applique avant la confirmation (par le client après un geste de la personne, ou dans Réglages › Accès MCP) ; la proposition expire (docs/mcp.md) |
 | Coach (Santé › Objectifs) | des objectifs | rythme −1 à +0,5 %/sem., protéines 1,2–2,4 g/kg, IMC visé sain, cible jamais sous le métabolisme de base |
 | Programme sur mesure | séances, et exercices inventés avec leurs figures | ids de la bibliothèque, matériel, séries et repos bornés, durée, figures résolues par le squelette (sol, cadre, appuis, membres qui atteignent leur cible) |
 | Dessiner un aliment | un fragment SVG | liste blanche stricte de balises, attributs, couleurs (jetons du thème) et animations |
@@ -39,6 +40,7 @@ src/
   lib/
     ai/                point d'entrée unique de l'IA
     assistant/         assistant : contexte chiffré, actions proposées et vérifiées, exécution
+    mcp/               serveur MCP : jetons, lectures compactes, propositions à confirmer, audit (docs/mcp.md)
     atelier/           ajuster et créer une recette (prompts, vérification)
     chronocatalog.ts   client du catalogue de produits (facultatif)
     costs/             achats, lots du placard, coût par part

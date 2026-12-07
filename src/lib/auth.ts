@@ -15,5 +15,5 @@ export async function authToken(password = process.env.MIJOTE_PASSWORD ?? ""): P
   return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Chemins ouverts sans connexion : la page de connexion, l'import Apple Santé (clé par personne), les fichiers publics. */
-export const PUBLIC_PATHS = [/^\/connexion/, /^\/api\/health$/, /^\/api\/sante\/import/, /^\/api\/app\/v1\//, /^\/manifest\.webmanifest$/, /^\/icon/, /^\/apple-icon/, /^\/lancement$/];
+/** Chemins ouverts sans connexion : la page de connexion, l'import Apple Santé et l'API de l'app (clé par personne), le serveur MCP (jeton porteur), les fichiers publics. */
+export const PUBLIC_PATHS = [/^\/connexion/, /^\/api\/health$/, /^\/api\/sante\/import/, /^\/api\/app\/v1\//, /^\/api\/mcp$/, /^\/manifest\.webmanifest$/, /^\/icon/, /^\/apple-icon/, /^\/lancement$/];

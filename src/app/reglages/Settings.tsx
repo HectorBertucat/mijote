@@ -5,9 +5,13 @@ import { buttonClass } from "@/components/ui";
 import { HomeForm } from "@/components/reglages/HomeForm";
 import { Household } from "@/components/reglages/Household";
 import { KitchenForm } from "@/components/reglages/KitchenForm";
+import { McpAccess } from "@/components/reglages/McpAccess";
 import { DocSection } from "@/components/reglages/parts";
 import { aiEnabled } from "@/lib/ai";
 import { catalogEnabled } from "@/lib/chronocatalog";
+import { demoEnabled } from "@/lib/demo/core";
+import { listProposals } from "@/lib/mcp/proposals";
+import { listCalls, listTokens } from "@/lib/mcp/tokens";
 import { db } from "@/lib/db/client";
 import { listPeople } from "@/lib/health/store";
 import { loadKitchen } from "@/lib/kitchen/store";
@@ -29,6 +33,18 @@ export function Settings({ profileId }: { profileId: string }) {
       <DocSection id="courses" title="Les courses" lead={`Le magasin s’affiche en tête des listes${aiEnabled() ? " et aide l’IA à proposer des produits qui existent" : ""}${"\u00a0"}; le nom de la maison, au survol du mot-symbole.`}>
         <HomeForm home={getSetting(db, SETTING.homeName) ?? ""} store={getSetting(db, SETTING.storeLabel) ?? ""} catalog={catalogEnabled()} ai={aiEnabled()} />
       </DocSection>
+      {!demoEnabled() && (
+        <DocSection id="mcp" title="Accès MCP" lead="Pour qu’un autre outil (un assistant, une mémoire personnelle) lise les données du foyer et propose des actions. Rien ne s’applique sans confirmation.">
+          <McpAccess
+            tokens={listTokens(db).map((t) => ({ id: t.id, name: t.name, prefix: t.prefix, scope: t.scope, createdAt: t.createdAt, lastUsedAt: t.lastUsedAt, revokedAt: t.revokedAt }))}
+            proposals={(() => {
+              const names = new Map(listTokens(db).map((t) => [t.id, t.name]));
+              return listProposals(db, { status: "proposed" }).map((p) => ({ id: p.id, title: p.card.title, lines: p.card.lines, notes: p.card.notes, why: p.why, token: p.tokenId ? names.get(p.tokenId) ?? null : null, expiresAt: p.expiresAt }));
+            })()}
+            calls={listCalls(db, 20)}
+          />
+        </DocSection>
+      )}
       <DocSection id="prise-en-main" title="La prise en main" lead="La visite montre le cycle de la semaine en quelques étapes : choisir, acheter, cuisiner, ranger.">
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/?visite=1" className={buttonClass({ variant: "secondary" })}>

@@ -1054,3 +1054,61 @@ export const recipeSwaps = sqliteTable(
   },
   (t) => [index("idx_recipe_swaps_recipe").on(t.recipeId, t.createdAt)]
 );
+
+// ─── 12. Serveur MCP (migration 0019_mcp, src/lib/mcp, docs/mcp.md) ───
+// Jetons porteurs créés dans Réglages › Accès MCP : seule l'empreinte SHA-256 est gardée (le jeton n'est
+// montré qu'une fois). `scope` : « read » (outils de lecture) ou « write » (lecture et propositions).
+// Révoqué = `revokedAt` posé, jamais supprimé (le journal d'audit le cite).
+export const mcpTokens = sqliteTable("mcp_tokens", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  hash: text("hash").notNull().unique(),
+  // Les premiers caractères du jeton, pour le reconnaître dans la liste.
+  prefix: text("prefix").notNull(),
+  scope: text("scope", { enum: ["read", "write"] }).notNull(),
+  createdAt: text("created_at").notNull().default(now),
+  lastUsedAt: text("last_used_at"),
+  revokedAt: text("revoked_at"),
+});
+
+// Une action proposée par un client MCP : vérifiée par le code à la proposition (même vérification que
+// l'assistant ou le coach), exécutée seulement après confirmation (par le client, après un geste de la
+// personne, ou dans Mijote), et revérifiée à ce moment-là. Elle expire.
+export const mcpProposals = sqliteTable(
+  "mcp_proposals",
+  {
+    id: text("id").primaryKey(),
+    tokenId: text("token_id").references(() => mcpTokens.id, { onDelete: "set null" }),
+    // La personne pour qui l'action est proposée (celle qui « parle », comme dans l'assistant).
+    personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    input: json<Record<string, unknown>>("input").notNull(),
+    why: text("why").notNull().default(""),
+    // La carte calculée par le code : titre, lignes, notes.
+    card: json<{ title: string; lines: { label: string; value: string }[]; notes: string[] }>("card").notNull(),
+    weekStart: text("week_start"),
+    status: text("status", { enum: ["proposed", "applied", "dismissed", "refused", "expired"] }).notNull().default("proposed"),
+    result: text("result"),
+    href: text("href"),
+    createdAt: text("created_at").notNull().default(now),
+    expiresAt: text("expires_at").notNull(),
+    decidedAt: text("decided_at"),
+    decidedBy: text("decided_by", { enum: ["mcp", "app"] }),
+  },
+  (t) => [index("idx_mcp_proposals_status").on(t.status, t.expiresAt)]
+);
+
+// Journal d'audit : chaque appel d'outil, et chaque refus d'accès (jeton absent, inconnu ou révoqué).
+export const mcpCalls = sqliteTable(
+  "mcp_calls",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    tokenId: text("token_id").references(() => mcpTokens.id, { onDelete: "set null" }),
+    tool: text("tool").notNull(), // nom de l'outil, ou « auth » pour un refus d'accès
+    at: text("at").notNull(),
+    ok: integer("ok", { mode: "boolean" }).notNull(),
+    error: text("error"),
+    ms: integer("ms"),
+  },
+  (t) => [index("idx_mcp_calls_at").on(t.at)]
+);
