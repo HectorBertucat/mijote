@@ -537,6 +537,24 @@ export const FOODS = {
       .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${v("grain")}"/><path d="M${x - 1} ${y - 6} q-2 3 1 5" fill="none" stroke-width="1.4"/>`)
       .join("")}</g>`,
   },
+  haricots_rouges: {
+    category: "feculent",
+    label: "Haricots rouges",
+    svg: `<g class="a-bob">${[
+      [20, 24, 20],
+      [38, 20, -30],
+      [48, 36, 60],
+      [16, 42, -10],
+      [32, 38, 30],
+      [40, 52, -40],
+      [22, 54, 10],
+    ]
+      .map(
+        ([x, y, r]) =>
+          `<path d="M${x - 9} ${y} Q${x - 9} ${y - 7} ${x - 2} ${y - 6} Q${x} ${y - 3} ${x + 2} ${y - 6} Q${x + 9} ${y - 7} ${x + 9} ${y} Q${x + 8} ${y + 6} ${x} ${y + 6} Q${x - 8} ${y + 6} ${x - 9} ${y} Z" transform="rotate(${r} ${x} ${y})" fill="${v("tomato-2")}"/><path d="M${x - 5} ${y + 1} q3 2 7 1" transform="rotate(${r} ${x} ${y})" fill="none" stroke="${v("shine")}" stroke-width="1.4"/>`,
+      )
+      .join("")}</g>`,
+  },
   farine: {
     category: "feculent",
     label: "Farine",
