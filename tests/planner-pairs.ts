@@ -198,6 +198,26 @@ const CEIL: Record<string, [solo: number, duo: number]> = {
   "poulet-paprika-fume-patates-douces+poulet-paprika-fume-pommes-de-terre": [101, 72],
   "poulet-paprika-fume-pommes-de-terre+poulet-teriyaki-riz": [104, 67],
   "poulet-paprika-fume-pommes-de-terre+saute-minute-porc-gingembre-miel": [81, 65],
+  // 13/12/2026 : le chili con carne, durée mesurée ce jour-là.
+  "butter-chicken-express+chili-con-carne": [136, 97],
+  "cannelloni-bolognaise+chili-con-carne": [162, 130],
+  "chasseur-porc+chili-con-carne": [176, 151],
+  "chili-con-carne+colombo-porc": [154, 129],
+  "chili-con-carne+couscous-poulet-merguez": [129, 103],
+  "chili-con-carne+dahl-pois-casses-poulet": [131, 107],
+  "chili-con-carne+gratin-facon-moussaka": [127, 102],
+  "chili-con-carne+medaillons-filet-mignon-moutarde": [102, 90],
+  "chili-con-carne+one-pot-orzo-poulet-champignons-citron": [119, 98],
+  "chili-con-carne+one-pot-orzo-poulet-epice": [114, 93],
+  "chili-con-carne+one-pot-orzo-poulet-epinards-parmesan": [108, 91],
+  "chili-con-carne+pasta-al-forno-saucisse-ricotta": [163, 113],
+  "chili-con-carne+porc-caramel-oeufs": [166, 121],
+  "chili-con-carne+poulet-basquaise": [133, 118],
+  "chili-con-carne+poulet-cremeux-ail-parmesan": [120, 91],
+  "chili-con-carne+poulet-paprika-fume-patates-douces": [108, 91],
+  "chili-con-carne+poulet-paprika-fume-pommes-de-terre": [121, 93],
+  "chili-con-carne+poulet-teriyaki-riz": [115, 90],
+  "chili-con-carne+saute-minute-porc-gingembre-miel": [103, 91],
 };
 
 /** Le morceau `part` (1 à `parts`) : une paire sur `parts`, dans l'ordre des noms. */

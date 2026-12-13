@@ -60,6 +60,7 @@ export const FOODS = {
   pois_chiches: f("Pois chiches égouttés", 120, 7, 14, 2.5, 6),
   lentilles_vertes: f("Lentilles vertes sèches", 330, 24, 48, 1.5, 17),
   haricots_blancs: f("Haricots blancs en conserve, égouttés", 100, 7, 13.5, 0.5, 6),
+  haricots_rouges: f("Haricots rouges en conserve, égouttés", 105, 8, 13, 0.5, 6.5),
   petits_pois: f("Petits pois surgelés", 80, 5.5, 10, 0.5, 5),
   pois_casses: f("Pois cassés secs", 330, 22.5, 46, 1.6, 15),
   semoule: f("Semoule de blé dur crue", 360, 12, 72, 1.5, 3.5),
