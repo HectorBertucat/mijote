@@ -217,6 +217,22 @@ export interface PlanOptions {
   onTotal?: (n: number) => void;
 }
 
+/**
+ * La quantité d'une ligne de recette : celle de la fiche d'abord (grammes vérifiés à l'import,
+ * qui portent la nutrition), la lecture du catalogue seulement quand la fiche n'en a pas.
+ * Le catalogue lit mal certaines lignes (« 3 x 400 g pulpe » → 3 × 120 g, « 3 boîtes de haricots
+ * (400 g) » → 400 g) : la liste achetait alors le tiers de la pulpe. Une ligne pesée dans la fiche
+ * s'achète au poids ; les pièces de la fiche (« 2 oignons ») restent des pièces.
+ */
+export function lineQty(
+  ing: Pick<Ing, "grams" | "units">,
+  read: { grams?: number | null; pieces?: number | null } | null
+): { grams: number | null; pieces: number | null } {
+  const grams = ing.grams ?? read?.grams ?? null;
+  const pieces = ing.units ?? (ing.grams != null ? null : (read?.pieces ?? null));
+  return { grams, pieces };
+}
+
 export async function planList(ings: Ing[], opts: PlanOptions = {}): Promise<PlannedList> {
   const scaleOf = opts.scaleOf ?? NO_SCALE;
   const tick = opts.onTick ?? (() => {});
@@ -272,7 +288,8 @@ export async function planList(ings: Ing[], opts: PlanOptions = {}): Promise<Pla
     // Produits associés : la ligne qui a son propre réglage (« pulpe concassée pour ce plat ») a sa ligne de courses.
     const prefs = prefsFor(rows, associationKey(ing, r ?? null).key, ing.id);
     const key = prefs.hasOverride ? `${base}@${ing.id}` : base;
-    add(key, label, r?.quantity?.grams ?? ing.grams, r?.quantity?.pieces ?? ing.units ?? null, ing, false, prefs);
+    const q = lineQty(ing, r?.quantity ?? null);
+    add(key, label, q.grams, q.pieces, ing, false, prefs);
   });
   // Le placard garde le nom entier (« Sel, poivre » n'est pas « Sel »).
   for (const ing of ings.filter((i) => i.pantry)) add(`placard:${ing.item.toLowerCase()}`, ing.item, ing.grams, ing.units, ing, true);
@@ -385,7 +402,7 @@ async function fillList(
     plan.lines.forEach((l, k) => {
       const { need: n, q, r, product, packs, aisle, needG } = l;
       // Un produit accepté à la main : la correspondance n'est plus « incertaine ».
-      const j = judge({ product, packs, aisle, confidence: l.via === "catalog" ? r?.confidence : undefined });
+      const j = judge({ product, packs, aisle, needG: l.needG, confidence: l.via === "catalog" ? r?.confidence : undefined });
       j.warnings.unshift(...l.notes);
       if (l.notes.length && j.state === "ok") j.state = "warn";
       if (n.optional) j.warnings.unshift("facultatif");
@@ -440,7 +457,7 @@ async function fillList(
 
 /** Pastilles recalculées après une vérification en direct ou un changement de produit. */
 export function rejudge(item: typeof shoppingItems.$inferSelect, product: ResolvedProduct, packs: number) {
-  const j = judge({ product, packs, aisle: (item.aisle as Aisle) ?? "Épicerie" });
+  const j = judge({ product, packs, aisle: (item.aisle as Aisle) ?? "Épicerie", needG: item.needG });
   const price = effectivePrice(product);
   return {
     chronoProductId: product.id,

@@ -1,0 +1,3 @@
+## 2026-12-14 : Courses : la quantité de la fiche, et une alerte quand il en manque
+- La liste de courses prend les grammes de la fiche (vérifiés à l'import) au lieu de la quantité que le catalogue lit dans le texte de la ligne. « 3 x 400 g pulpe de tomates » était lu 3 × 120 g, « 3 boîtes de haricots rouges (400 g) » était lu 400 g : la liste achetait le tiers de la pulpe. Une ligne pesée dans la fiche s'achète au poids ; les pièces de la fiche restent des pièces.
+- Une ligne dont les paquets ne couvrent pas les grammes demandés (au-delà de 10 %) passe en alerte : « 840 g pour 2460 g demandés ».
