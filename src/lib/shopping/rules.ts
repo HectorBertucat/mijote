@@ -124,6 +124,13 @@ export interface Judgement {
 }
 
 /** La pastille : vert, orange (à vérifier), rouge (rupture, limite dépassée, rien trouvé). */
+/** Les paquets ne couvrent pas les grammes demandés (au-delà de 10 % de marge) : la phrase d'alerte, sinon null. */
+export function shortfall(p: ResolvedProduct, packs: number, needG: number | null | undefined): string | null {
+  if (!needG || !p.weightG || packs <= 0 || isCounterProduct(p)) return null;
+  const got = p.weightG * packs;
+  return got < needG * 0.9 ? `${Math.round(got)} g pour ${Math.round(needG)} g demandés` : null;
+}
+
 export function judge(input: {
   product: ResolvedProduct | null;
   packs: number;
@@ -131,6 +138,8 @@ export function judge(input: {
   confidence?: number;
   /** Aucun catalogue relié : une ligne sans produit est normale (à prendre en magasin). */
   offline?: boolean;
+  /** Grammes demandés par les recettes : les paquets doivent les couvrir. */
+  needG?: number | null;
 }): Judgement {
   const { product: p, packs } = input;
   if (!p) return (input.offline ?? !catalogEnabled()) ? { state: "ok", warnings: [] } : { state: "ko", warnings: ["rien trouvé dans le catalogue sous ce nom"] };
@@ -146,6 +155,8 @@ export function judge(input: {
   if (a?.ageHours != null && a.ageHours >= STALE_H) warn.push(`vérifié il y a ${Math.round(a.ageHours / 24)} j`);
   else if (a?.ageHours != null && a.ageHours >= FRESH_H) warn.push(`vérifié il y a ${Math.round(a.ageHours)} h`);
   else if (!a?.lastCheckedAt) warn.push("jamais vérifié");
+  const under = shortfall(p, packs, input.needG);
+  if (under) warn.push(under);
   if (packs >= 3 && p.weightG != null && p.weightG < 50) warn.push(`${packs} petits sachets de ${p.weightG} g : un autre format ?`);
   if (input.confidence != null && input.confidence < 0.5) warn.push("correspondance incertaine");
   if (ko.length) return { state: "ko", warnings: [...ko, ...warn] };
