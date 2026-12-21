@@ -16,6 +16,7 @@ import { editSession, getRunProfile, runContext, saveRunSettings, settingsOf, se
 import { startShoppingList } from "@/lib/shopping/build";
 import { defaultPeriod, isDay, periodLabel } from "@/lib/week/period";
 import { compactTastes } from "@/lib/feedback/read";
+import { sportContext } from "@/lib/training/history-store";
 import { addRecipe, library, loadSelection, loadTastes, loadWeek, periodPlans, removeRecipe, weekList } from "@/lib/week/store";
 import { buildContext, checkAction, KIND_LABEL, pageLine, pickModel, reviewToolCalls, toolDefinitions, type ActionCard, type AssistantAction, type PageContext, type Snapshot } from "./core";
 
@@ -64,6 +65,7 @@ export function loadSnapshot(db: Db, speakerId: string, weekStart: string, now =
       .map((r) => ({ slug: r.slug, name: r.name, kcalUnit: r.kcalUnit, proteinUnit: r.proteinUnit, status: r.status ?? "to_try", excludedFor: [...(tastes.excluded.get(r.slug) ?? [])], ...(said.has(r.slug) ? { feedback: said.get(r.slug) } : {}) })),
     boxes: listStock(db, todayParis(now)).map((b) => ({ id: b.id, name: b.name, personId: b.personId, kcal: b.kcal, proteinG: b.proteinG, place: b.place, limit: b.limit, freshness: b.freshness })),
     running: runContext(db, speakerId, now),
+    sport: sportContext(db, speakerId, todayParis(now)),
   };
 }
 
@@ -99,7 +101,7 @@ Tu conseilles chaque personne du foyer selon ses objectifs, avec les données de
 
 Tu peux proposer des actions avec les outils : ajouter ou retirer une recette de la semaine, ajouter ou retirer une habitude hors batch (shaker, petit-déjeuner, en-cas), marquer une boîte mangée, lancer la liste de courses ; et, si la personne qui te parle a un plan de course, déplacer, raccourcir ou alléger une séance, changer le nombre de sorties, poser une semaine de décharge ou enregistrer une FC qu'elle t'a donnée. Pour la course, tu expliques les analyses en mots simples et tu traduis ses contraintes de vie en déplacements ; jamais de diagnostic ni de conseil médical : une douleur qui dure, c'est l'avis d'un professionnel de santé. Un outil ne fait rien tout de suite : l'appli vérifie ta proposition et la montre en carte, la personne l'applique ou l'annule d'un geste. Propose une action seulement quand elle répond à la demande, trois au plus, avec les identifiants exacts des données (slug, personId, habitId, boxId, ids d'aliments de la liste). Écris d'abord ta réponse, puis appelle les outils.
 
-Repères : deux repas du batch par jour ; le hors batch complète la journée. Pour choisir des recettes, appuie-toi sur l'adéquation de chaque recette au repère de chacun (bien, juste, loin) et sur les écarts et suggestions de la semaine, calculés par l'appli. Un manque de moins de 15 g de protéines ou 250 kcal par jour ne vaut pas un complément. Ne parle que du foyer, de la cuisine, des courses, de la nutrition et du sport ; pour le reste, dis que ce n'est pas ton rôle ici.`;
+Repères : deux repas du batch par jour ; le hors batch complète la journée. Pour choisir des recettes, appuie-toi sur l'adéquation de chaque recette au repère de chacun (bien, juste, loin) et sur les écarts et suggestions de la semaine, calculés par l'appli. Un manque de moins de 15 g de protéines ou 250 kcal par jour ne vaut pas un complément. Pour le sport, le conseil du jour (courir ou pas, quelle sortie et combien de temps, renforcement, natation, repos) et le bilan de progression sont calculés par l'appli d'après les séances faites : tu t'appuies sur eux pour répondre (« je peux courir demain ? », « est-ce que je progresse ? »), tu les expliques simplement, tu ne donnes pas d'autres durées ni d'autres chiffres. Ne parle que du foyer, de la cuisine, des courses, de la nutrition et du sport ; pour le reste, dis que ce n'est pas ton rôle ici.`;
 
 /**
  * Un échange : la question, la réponse en flux (onText), les actions proposées revérifiées par le

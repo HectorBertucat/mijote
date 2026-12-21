@@ -1,0 +1,5 @@
+## 2026-12-21 : Sport : est-ce que je progresse, et le bon moment
+- Santé › Séances : « Le bon moment », ce qui convient aujourd'hui et demain d'après les séances faites, pas un plan fixe : courir ou pas, quelle sortie (footing, sortie longue, reprise) et combien de temps, le renforcement, la natation, la prochaine course conseillée et le repos d'ici là. Règles de docs/course.md (pas deux jours de course de suite en reprise, sortie longue ≤ 1,1 × la plus longue des 30 jours, pas de jambes chargées la veille, signaux du matin, douleur). Demain suppose le conseil d'aujourd'hui suivi.
+- « Est-ce que je progresse ? » : un bilan par sport (renforcement, course, natation), ce qui va et ce qui va moins bien, trois chiffres et une courbe ; l'allure par battement dit si l'on va plus vite à cœur égal ou seulement plus fort.
+- L'assistant reçoit le conseil et le bilan (`sportContext`) : il répond « je peux courir demain ? » en s'appuyant dessus, sans changer les durées.
+- API de l'app (fonction `conseil`) : `GET sport/conseil`.

@@ -24,7 +24,8 @@ import { cycleDuration } from "@/lib/training/motion";
 import { lastFor, levelFor, nextType, ready, type Program, type Workout } from "@/lib/training/program";
 import { awayOf, mainProgramFor, programById, programFor, setAway } from "@/lib/training/programs";
 import { isMinorWalk, MANUAL_ACTIVITIES, SPORT_LABEL, weeklySummary } from "@/lib/training/history";
-import { addManualSession, HistoryError, loadHistory, removeHistoryItem, setKettlebellKg, type ManualSessionInput } from "@/lib/training/history-store";
+import { addManualSession, HistoryError, loadHistory, readinessFor, removeHistoryItem, setKettlebellKg, type ManualSessionInput } from "@/lib/training/history-store";
+import { progress } from "@/lib/training/progress";
 import { listWorkouts } from "@/lib/training/store";
 import { DRAWING, figureData, musclesData } from "./figures";
 import { ACTIONS, actionOf, clean, phaseOf } from "./state";
@@ -39,7 +40,7 @@ import { addDays } from "@/lib/week/propose";
 
 export const API_VERSION = 1;
 /** Ce que sait faire ce Mijote : l'app n'affiche que ce qui est annoncé. */
-export const FEATURES = ["sante", "series", "jour", "pesee", "plats", "bases", "course", "sorties", "sport", "seance", "actions", "attente", "figures", "muscles", "rythme", "statut", "terminer", "gouts", "materiel", "historique"] as const;
+export const FEATURES = ["sante", "series", "jour", "pesee", "plats", "bases", "course", "sorties", "sport", "seance", "actions", "attente", "figures", "muscles", "rythme", "statut", "terminer", "gouts", "materiel", "historique", "conseil"] as const;
 
 export interface AppRequest {
   method: "GET" | "POST";
@@ -370,6 +371,13 @@ function historique(db: Db, p: Person, q: URLSearchParams, today: string): ApiRe
   });
 }
 
+/** Le conseil d'aujourd'hui et de demain, et le bilan de progression par sport. */
+function conseil(db: Db, p: Person, today: string): ApiReply {
+  const items = loadHistory(db, p.id);
+  const main = mainProgramFor(db, p.id);
+  return ok({ readiness: readinessFor(db, p.id, today, items), progress: progress(items, today, { forcePerWeek: main?.perWeek ?? null }) });
+}
+
 function historiquePost(db: Db, p: Person, path: string[], body: unknown, today: string): ApiReply {
   try {
     if (path[2] === "supprimer") {
@@ -654,6 +662,8 @@ function route(db: Db, p: Person, req: AppRequest, now: number): ApiReply {
       return materiel(db, p, req.body, today);
     case "GET sport/historique":
       return historique(db, p, req.query, today);
+    case "GET sport/conseil":
+      return conseil(db, p, today);
     case "POST sport/historique": // et sport/historique/supprimer, sport/historique/kettlebell
       return historiquePost(db, p, req.path, req.body, today);
     case "GET sport/seance":
