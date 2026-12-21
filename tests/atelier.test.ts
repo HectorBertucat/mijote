@@ -186,7 +186,7 @@ test("ajuster : appel IA simulé, journal ai_calls, enregistrement sans écraser
     const options = adjustOptions(original);
     assert.ok(options.some((o) => o.id === "moins-kcal"));
     const p = await proposeAdjustment(db, original.slug, { optionId: "moins-kcal" }, { resolve: fakeResolve });
-    assert.equal((sent as { model?: string } | null)?.model, "claude-sonnet-5-5");
+    assert.equal((sent as { model?: string } | null)?.model, "claude-sonnet-5-6");
     assert.equal(p.verification.leftovers[0]?.restG, 200);
     const call = db.select().from(aiCalls).all();
     assert.equal(call.length, 1);

@@ -148,6 +148,7 @@ export async function askCoach(db: Db, person: Person, text: string): Promise<Co
     db,
     screen: "sante-coach",
     model: MODELS.plan,
+    effort: "high", // le défaut de Sonnet 5.5 ; celui de Sonnet 5.6 est « medium »
     system: SYSTEM,
     prompt: `Données de ${person.name} (calculées par l'appli) :\n${coachContext(db, person)}\n\n${history.length ? `Conversation jusqu'ici :\n${transcript(history)}\n\n` : ""}Nouveau message de ${person.name} : ${msg}`,
     schema: CoachReply,

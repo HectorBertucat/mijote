@@ -12,12 +12,12 @@ test("le plafond bloque une fois atteint, et seulement pour le mois en cours", a
   const now = new Date();
   const lastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15)).toISOString();
 
-  db.insert(aiCalls).values({ id: "old", at: lastMonth, screen: "test", model: "claude-sonnet-5-5", costUsd: 5, ok: true }).run();
+  db.insert(aiCalls).values({ id: "old", at: lastMonth, screen: "test", model: "claude-sonnet-5-6", costUsd: 5, ok: true }).run();
   assert.doesNotThrow(() => assertUnderCap(db)); // le mois dernier ne compte pas
 
-  db.insert(aiCalls).values({ id: "a", screen: "test", model: "claude-sonnet-5-5", costUsd: 0.6, ok: true }).run();
+  db.insert(aiCalls).values({ id: "a", screen: "test", model: "claude-sonnet-5-6", costUsd: 0.6, ok: true }).run();
   assert.doesNotThrow(() => assertUnderCap(db));
-  db.insert(aiCalls).values({ id: "b", screen: "test", model: "claude-sonnet-5-5", costUsd: 0.4, ok: true }).run();
+  db.insert(aiCalls).values({ id: "b", screen: "test", model: "claude-sonnet-5-6", costUsd: 0.4, ok: true }).run();
   assert.throws(() => assertUnderCap(db), AiCapReachedError);
 
   // structured() refuse avant d'appeler le SDK, même sans clé, et ne journalise rien.
