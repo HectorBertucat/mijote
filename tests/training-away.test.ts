@@ -9,7 +9,7 @@ import { ingestV2, parseV2 } from "@/lib/health/ingest-v2";
 import { listSessions } from "@/lib/health/objectives";
 import { healthSamples } from "@/lib/db/schema";
 import { BODYWEIGHT_TEMPLATE } from "@/lib/training/bodyweight";
-import { motionOf } from "@/lib/training/figures";
+import { motionOf } from "@/lib/training/variants";
 import { checkMotion } from "@/lib/training/motion-check";
 import { META } from "@/lib/training/library";
 import { EXERCISE_MUSCLES } from "@/lib/training/muscles";

@@ -14,7 +14,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
 import { beep, Button, Check, Field, formatClock, Sheet, Stepper, Textarea } from "@/components/ui";
 import { de, Verdict } from "../carnet";
-import { guideMotion, motionOf } from "@/lib/training/figures";
+import { figureLevel, guideMotion, motionOf } from "@/lib/training/variants";
 import { AUTO_NEXT_MS, autoDue, clockOf, entriesOf, guideAt, OPTS_BOUNDS, optsOf, suggestedReps, SWITCH_SEC, type Live, type LiveAction } from "@/lib/training/live";
 import { cycleDuration, sample } from "@/lib/training/motion";
 import { heightAt } from "@/lib/training/rhythm";
@@ -351,7 +351,7 @@ interface Common {
 function SetScreen({ p, live, workouts, dispatch, offset, sound, remote, step, level, onDetails }: Common & { step: ExStep; level: number; onDetails: () => void }) {
   const at = live.i;
   const ex = p.exercises[step.ex];
-  const motion = guideMotion(p, step.ex);
+  const motion = guideMotion(p, step.ex, level);
   const last = lastFor(workouts, step.ex);
   const seconds = ex.unit === "s";
   const reps = live.cur.reps ?? suggestedReps(live, workouts, step.ex, step.set, ex.reps[0]);
@@ -417,7 +417,7 @@ function SetScreen({ p, live, workouts, dispatch, offset, sound, remote, step, l
       {/* La figure ; à côté (colonne du duo) ou dessous (grand écran seul), les muscles qui travaillent. */}
       <div className={`grid items-center gap-x-6 gap-y-3 ${remote ? "" : "@xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @2xl:grid-cols-[minmax(0,1fr)]"}`}>
         <div className={`grid gap-2 transition-opacity duration-[var(--dur-2)] ${paused ? "opacity-50" : ""}`}>
-          <KbFigure ex={step.ex} t={t} label={`${ex.name} : ${phase}`} className={`mx-auto w-auto max-w-full ${remote ? "max-h-[24vh]" : "max-h-[28vh] @2xl:max-h-[46vh]"}`} />
+          <KbFigure ex={step.ex} level={figureLevel(p, step.ex, level)} t={t} label={`${ex.name} : ${phase}`} className={`mx-auto w-auto max-w-full ${remote ? "max-h-[24vh]" : "max-h-[28vh] @2xl:max-h-[46vh]"}`} />
           {!remote && <p className="label text-center text-ink-2 @2xl:text-[15px]">Tempo {ex.tempo}</p>}
         </div>
         {!remote && <MuscleMap ex={step.ex} exercise={ex} effort={effort} active={g?.phase === "run" && !paused} className="mx-auto hidden w-full max-w-[440px] @xl:grid" />}
@@ -530,7 +530,7 @@ function ExerciseDetails({ ex, id, level, onLevel }: { ex: Exercise; id: string;
   ];
   return (
     <div className="grid gap-4">
-      <LoopingFigure ex={id} className="mx-auto w-full max-w-[280px]" />
+      <LoopingFigure ex={id} level={level} className="mx-auto w-full max-w-[280px]" />
       <MuscleMap ex={id} exercise={ex} />
       <p className="text-small text-ink-2">Tempo {ex.tempo}</p>
       <Field label="Variante">
@@ -651,7 +651,7 @@ function Rest({ p, live, workouts, dispatch, now, sound, remote, levelOf, onDeta
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 border-t-2 border-ink pt-4 @2xl:border-t-0 @2xl:border-l @2xl:border-line @2xl:pt-0 @2xl:pl-8">
           <Eyebrow>Ensuite</Eyebrow>
           <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <LoopingFigure ex={next.ex} className={`mx-auto w-full ${remote ? "max-w-[160px]" : "max-w-[220px] @2xl:max-w-[300px]"}`} />
+            <LoopingFigure ex={next.ex} level={levelOf(next.ex)} className={`mx-auto w-full ${remote ? "max-w-[160px]" : "max-w-[220px] @2xl:max-w-[300px]"}`} />
             <div className="grid content-start gap-2">
               <h3 className="font-display text-[28px] leading-[0.96] tracking-[-0.03em] [font-stretch:125%] [font-weight:800] @2xl:text-[44px]">{nx.name}</h3>
               <span className="num text-body text-ink-2">

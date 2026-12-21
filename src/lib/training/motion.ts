@@ -25,7 +25,7 @@ export interface Step {
 
 /** Matériel posé, dessiné dans son rectangle (haut du rectangle = la surface où l'on s'appuie). */
 export interface Prop {
-  kind: "bench" | "chair" | "sofa" | "counter";
+  kind: "bench" | "chair" | "sofa" | "counter" | "door";
   x: number;
   y: number;
   w: number;
@@ -38,7 +38,8 @@ export interface Prop {
 export type HeldGear =
   | { kind: "dumbbell"; hands: ("handN" | "handF")[] } // haltères (remplacent la kettlebell des poses)
   | { kind: "band"; from: Joint; to: ("handN" | "handF")[] } // élastique tendu d'un appui aux mains
-  | { kind: "miniband" }; // mini-bande au-dessus des genoux
+  | { kind: "miniband" } // mini-bande au-dessus des genoux
+  | { kind: "bag"; at: "chest" | "handF" }; // sac à dos chargé, contre la poitrine ou au bout du bras
 
 export interface Motion {
   keys: Key[];

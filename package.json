@@ -16,6 +16,8 @@
     "illus:coverage": "tsx scripts/illus-coverage.ts",
     "plan:audit": "tsx scripts/plan-audit.ts",
     "changelog": "tsx scripts/changelog.ts",
+    "corps3d": "tsx scripts/corps3d/generer.ts",
+    "corps3d:apercu": "tsx scripts/corps3d/apercu.ts",
     "docker:up": "docker compose up -d --build",
     "test:ai": "tsx --env-file-if-exists=.env.local scripts/ai-check.ts",
     "test:smoke": "tsx scripts/smoke.ts",
