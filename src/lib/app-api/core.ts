@@ -18,8 +18,8 @@ import { courseView } from "@/lib/running/page";
 import { getRunProfile } from "@/lib/running/store";
 import { act, clockOf, normOpts, optsOf, suggestedReps, type Live, type LiveAction } from "@/lib/training/live";
 import { activeLive, createDuo, createLive, endLive, getLive, guideOpts, setGuideOpts, writeLive, type LiveRow } from "@/lib/training/live-store";
-import { GEAR_LABEL, META } from "@/lib/training/library";
-import { guideFigureId, guideMotion, motionOf } from "@/lib/training/figures";
+import { GEAR_LABEL, META, usesKettlebell } from "@/lib/training/library";
+import { figureLevel, figureOf, guideFigureId, guideMotion, motionOf } from "@/lib/training/variants";
 import { cycleDuration } from "@/lib/training/motion";
 import { lastFor, levelFor, nextType, ready, type Program, type Workout } from "@/lib/training/program";
 import { awayOf, mainProgramFor, programById, programFor, setAway } from "@/lib/training/programs";
@@ -28,6 +28,7 @@ import { addManualSession, HistoryError, loadHistory, readinessFor, removeHistor
 import { progress } from "@/lib/training/progress";
 import { listWorkouts } from "@/lib/training/store";
 import { DRAWING, figureData, musclesData } from "./figures";
+import { DRAWING3, figure3d } from "./figures3d";
 import { ACTIONS, actionOf, clean, phaseOf } from "./state";
 import { actionIdOf, findAction, saveAction } from "./actions";
 import { adjustReserve, currentBatch, eatPortion, listDishes, recentServings, ReserveError, undoServing } from "@/lib/reserve/store";
@@ -40,7 +41,7 @@ import { addDays } from "@/lib/week/propose";
 
 export const API_VERSION = 1;
 /** Ce que sait faire ce Mijote : l'app n'affiche que ce qui est annoncé. */
-export const FEATURES = ["sante", "series", "jour", "pesee", "plats", "bases", "course", "sorties", "sport", "seance", "actions", "attente", "figures", "muscles", "rythme", "statut", "terminer", "gouts", "materiel", "historique", "conseil"] as const;
+export const FEATURES = ["sante", "series", "jour", "pesee", "plats", "bases", "course", "sorties", "sport", "seance", "actions", "attente", "figures", "muscles", "rythme", "statut", "terminer", "gouts", "materiel", "historique", "conseil", "figures3d", "crans"] as const;
 
 export interface AppRequest {
   method: "GET" | "POST";
@@ -290,22 +291,27 @@ function platsPost(db: Db, p: Person, verb: string, body: unknown, now: number):
 
 // ─── Sport ───
 
-/** Un exercice tel que l'app l'affiche : fiche, matériel, muscles, carnet. */
-function exerciseView(p: Program, workouts: Workout[], id: string) {
+/** Un exercice tel que l'app l'affiche : fiche, matériel, muscles, carnet. `at` : le cran choisi dans la séance
+ * en cours ; sinon celui de la dernière fois. */
+function exerciseView(p: Program, workouts: Workout[], id: string, at?: number) {
   const ex = p.exercises[id];
   const meta = META[id];
+  const level = at ?? levelFor(workouts, id);
   return {
     id,
     ...ex,
     gear: (meta?.gear ?? []).map((g) => ({ id: g, label: GEAR_LABEL[g] })),
     pattern: meta?.pattern ?? null,
     muscles: musclesData(id, ex),
-    level: levelFor(workouts, id),
+    level,
     last: lastFor(workouts, id),
     ready: ready(p, workouts, id),
     hasFigure: !!motionOf(p, id),
     // Durée d'une répétition au rythme guidé (secondes) : celle de la figure, ou de la planche sans figure.
-    cycle: cycleDuration(guideMotion(p, id)),
+    cycle: cycleDuration(guideMotion(p, id, level)),
+    // Chaque cran de l'échelle : son nom, sa durée de répétition, la figure à demander (`GET sport/figures?ex=`).
+    variants: (ex?.ladder ?? []).map((name, i) => ({ level: i, name, cycle: cycleDuration(guideMotion(p, id, i)), figure: `${id}:${i}` })),
+    kg: usesKettlebell(id) ? (p.kettlebellKg ?? null) : null,
     // La figure qui rythme la série (courbe, mots de phase) : l'exercice lui-même, ou la planche s'il n'a pas la sienne.
     guideFigure: guideFigureId(p, id),
   };
@@ -407,24 +413,33 @@ function materiel(db: Db, p: Person, body: unknown, today: string): ApiReply {
   return ok({ message: away ? "Mode sans matériel activé : séances au poids du corps." : "Retour au programme habituel.", away: away ? { ...away, main: mainProgramFor(db, p.id)?.name ?? null } : null });
 }
 
+/** La figure « id » (au cran de la dernière fois) ou « id:cran » ; avec `d3`, sa version 3D en plus. */
+function figureAt(db: Db, p: Person, program: Program | null, key: string, d3: boolean) {
+  const [id, at] = key.split(":");
+  const level = at != null && /^\d{1,2}$/.test(at) ? Number(at) : levelFor(listWorkouts(db, p.id), id);
+  const f = figureOf(program, id, level);
+  if (!f) return null;
+  return { ...figureData(f.motion), level: figureLevel(program, id, level), muscles: musclesData(id, program?.exercises[id]), ...(d3 ? { d3: figure3d(id, f, program?.kettlebellKg ?? null) } : {}) };
+}
+
 function figure(db: Db, p: Person, id: string, q: URLSearchParams): ApiReply {
   const program = (q.get("programme") ? programById(db, q.get("programme")!) : null) ?? programFor(db, p.id);
-  const m = motionOf(program, id);
-  if (!m) return fail("figure inconnue", 404);
-  return ok({ id, ...figureData(m), muscles: musclesData(id, program?.exercises[id]) });
+  const f = figureAt(db, p, program, id, q.get("d3") === "1");
+  return f ? ok({ id, ...f }) : fail("figure inconnue", 404);
 }
 
 function figures(db: Db, p: Person, q: URLSearchParams): ApiReply {
   const program = (q.get("programme") ? programById(db, q.get("programme")!) : null) ?? programFor(db, p.id);
-  const ids = (q.get("ex") ?? "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 40);
+  const ids = (q.get("ex") ?? "").split(",").map((x) => x.trim()).filter(Boolean).slice(0, 60);
+  const d3 = q.get("d3") === "1";
   // Sans liste : tous les exercices du programme, plus la figure de repli de ceux qui n'ont pas la leur.
   const list = ids.length ? ids : [...new Set(Object.keys(program?.exercises ?? {}).map((id) => [id, guideFigureId(program, id)]).flat())];
   const out: Record<string, unknown> = {};
   for (const id of list) {
-    const m = motionOf(program, id);
-    if (m) out[id] = { ...figureData(m), muscles: musclesData(id, program?.exercises[id]) };
+    const f = figureAt(db, p, program, id, d3);
+    if (f) out[id] = f;
   }
-  return ok({ drawing: DRAWING, figures: out });
+  return ok({ drawing: d3 ? { ...DRAWING, d3: DRAWING3 } : DRAWING, figures: out });
 }
 
 /** Ce qu'affiche l'app pour une séance : l'état, plus ce que le code calcule (objectif, suite, repos). */
@@ -437,20 +452,22 @@ export function liveView(db: Db, row: LiveRow, now: number) {
   const next = work(l.steps.slice(l.i + 1).find((s) => s.k === "ex" || s.k === "emom"));
   const cur = work(step);
   const ex = cur && p ? p.exercises[cur.ex] : null;
+  // Le cran choisi pendant la séance compte tout de suite : la figure, le tempo et la durée de la série le suivent.
+  const levelOf = (id: string) => l.levels[id] ?? levelFor(workouts, id);
   const reps = step?.k === "ex" && ex ? (l.cur.reps ?? suggestedReps(l, workouts, step.ex, step.set, ex.reps[0])) : null;
   return {
     ...row,
     now,
     opts: optsOf(l),
-    state: phaseOf(l, row.ended, row.version, now, cur && ex && reps != null ? { ex, motion: guideMotion(p, cur.ex), reps } : null),
+    state: phaseOf(l, row.ended, row.version, now, cur && ex && reps != null ? { ex, motion: guideMotion(p, cur.ex, levelOf(cur.ex)), reps } : null),
     figureIds: [...new Set(l.steps.flatMap((s) => (s.k === "ex" || s.k === "emom" ? [guideFigureId(p, s.ex)] : [])))],
     view: {
       step,
-      exercise: cur && p ? exerciseView(p, workouts, cur.ex) : null,
+      exercise: cur && p ? exerciseView(p, workouts, cur.ex, levelOf(cur.ex)) : null,
       // Objectif de la série en cours : choisi sur un écran, sinon proposé comme sur le web.
       reps,
       restLeft: step?.k === "rest" && l.cur.restEnd != null ? Math.max(0, (l.cur.restEnd - clockOf(l, now)) / 1000) : null,
-      next: next && p ? { step: next, exercise: exerciseView(p, workouts, next.ex) } : null,
+      next: next && p ? { step: next, exercise: exerciseView(p, workouts, next.ex, levelOf(next.ex)) } : null,
       paused: l.cur.paused != null,
     },
   };

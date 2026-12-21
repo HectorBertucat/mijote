@@ -55,7 +55,9 @@ export function checkMotion(m: Motion): string[] {
     const low = JOINTS.filter((j) => s[j][1] > FLOOR + FLOOR_TOL);
     if (low.length) errors.push(`pose ${i} : ${low.join(", ")} sous le sol (y > ${FLOOR})`);
     if (pts.some((p) => p[0] < VIEW.xMin || p[0] > VIEW.xMax || p[1] < VIEW.yMin)) errors.push(`pose ${i} : la figure sort du cadre (x de ${VIEW.xMin} à ${VIEW.xMax}, y ≥ ${VIEW.yMin})`);
-    if (!pts.some((p) => p[1] >= SUPPORT_Y)) errors.push(`pose ${i} : aucun appui au sol (la figure flotte)`);
+    // Un appui : le sol, ou le dessus d'un meuble (mains sur la chaise, pieds surélevés).
+    const onProp = (p: [number, number]) => (m.props ?? []).some((q) => p[0] >= q.x - 6 && p[0] <= q.x + q.w + 6 && Math.abs(p[1] - q.y) <= 8);
+    if (!pts.some((p) => p[1] >= SUPPORT_Y || onProp(p))) errors.push(`pose ${i} : aucun appui au sol (la figure flotte)`);
     for (const [end, t] of Object.entries(k.c.ik ?? {}) as [Joint, { at: [number, number] }][]) {
       if (dist(s[end], t.at) > 4) errors.push(`pose ${i} : ${end} n'atteint pas sa cible (membre trop court : ${BONES.upper + BONES.fore} pour un bras, ${BONES.thigh + BONES.shin} pour une jambe)`);
     }

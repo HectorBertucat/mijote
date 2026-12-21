@@ -37,12 +37,29 @@ Une figure inventée par l'IA passe par `motion-check.ts` avant d'être gardée 
 
 Une figure refusée repart une fois à l'IA avec la liste des erreurs ; si elle reste fausse, l'exercice est remplacé par un exercice de la bibliothèque de la même famille, et on le dit. Toutes les figures de la bibliothèque passent ce même contrôle (`tests/training.test.ts`).
 
+## Les crans et leurs figures
+
+Chaque cran de l'échelle de progression a sa figure et son tempo (`variants.ts`) : « pause 3 s en bas » tient 3 s, « 1,5 rep » fait sa demi-remontée, « pieds sur le canapé » les y pose, « un bras », « à genoux », « sac à dos »… La figure, la courbe du rythme, les bips et la durée de la série suivent le cran choisi, sur le site comme dans l'app. Une variante part de la figure de base et la transforme (`tempo`, `hold`, `oneAndHalf`, poses, matériel). Un cran qui ne change que le nombre (« 45 s ») garde la figure de base, comme une échelle récrite par le programme (`figureLevel`). Changer de cran pendant une série la fait repartir après la mise en place.
+
+## Les figures en 3D
+
+L'app iPhone montre le geste en 3D, avec les muscles qui s'allument. Tout part des mêmes poses clés et du même tempo que le dessin de profil :
+
+- **La profondeur** (`depth.ts`) : ce qu'un profil ne dit pas, par exercice (écart des pieds et des mains, coudes, prise, regard, meilleur point de vue). Un exercice inventé par l'IA a des valeurs raisonnables.
+- **Le solveur** (`pose3d.ts`, `rig3d.ts`, `quat.ts`) : la figure de profil donne le bassin, le buste et les appuis ; coudes et genoux par cinématique inverse ; résultat, l'orientation de 27 os et la place de la kettlebell. Un exercice à un côté se fait du côté droit (ou gauche sur le dos) ; l'autre côté est son miroir.
+- **L'effort** (`effort.ts`) : à chaque étape, à quel point les muscles travaillent (monter 1, tenir 0,85, descendre 0,7, souffler 0,3). Des ordres de grandeur pour l'affichage : les études EMG trouvent la montée plus forte que la descente (revue sur le soulevé de terre, [PLOS ONE 2020](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0229507) ; squat, [PeerJ 2020](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7289144/)), pas une mesure de la personne.
+- **Le corps** (`scripts/corps3d/`) : le maillage de base, les cibles et le squelette de [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0), ramenés aux longueurs de `rig3d.ts`, tête de mannequin, deux silhouettes, et une texture où chaque muscle est dessiné par des tracés (`muscles.ts` du dossier). `pnpm corps3d <fichier.bin>` écrit le fichier de l'app (14 500 sommets, 27 000 triangles, moins d'1 Mo) : en-tête JSON (longueur sur 4 octets, os, parents, articulations, repères au repos), puis pour chaque silhouette positions (int16 × 4, la 4e : côté du corps) et normales (int8 × 4), puis textures (uint16 × 2), os et poids (uint8 × 8), indices (uint16), muscle et vêtement (2 octets par pixel), relief et fibres (2 octets par pixel), le tout en deflate brut.
+- **Voir sans l'app** : `pnpm corps3d:apercu goblet,bwDip:3 planche.png` (`--femme`, `TAILLE=520`).
+
+`tests/training-3d.test.ts` vérifie chaque cran : figure valable, segments de longueur fixe, rien sous le sol, aucun os qui se retourne entre deux images.
+
 ## Ajouter un exercice à la bibliothèque
 
 1. Sa fiche dans `EXERCISES` (`program.ts`), `RENFO_EXERCISES` (`renfo.ts`) ou `BODYWEIGHT_EXERCISES` (`bodyweight.ts`).
 2. Sa figure dans `MOTIONS` (`figures.ts`), même clé.
 3. Son matériel, sa famille et son niveau dans `META` (`library.ts`), ses muscles dans `EXERCISE_MUSCLES` (`muscles.ts`).
-4. `pnpm test` : la figure est vérifiée comme celles de l'IA.
+4. Sa profondeur dans `DEPTH` (`depth.ts`), ses crans dans `VARIANTS` (`variants.ts`, une entrée par cran), et `LIFT_FIRST` (`effort.ts`) si le geste commence par l'effort. Regarder le résultat : `pnpm corps3d:apercu <id>`.
+5. `pnpm test` : la figure et ses crans sont vérifiés comme ceux de l'IA.
 
 ## La séance guidée
 

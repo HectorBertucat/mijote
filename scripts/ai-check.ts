@@ -19,7 +19,7 @@ import { computeNutrition } from "@/lib/nutrition/compute";
 import { aiProgram } from "@/lib/training/ai";
 import { buildSteps } from "@/lib/training/program";
 import { checkMotion } from "@/lib/training/motion-check";
-import { motionOf } from "@/lib/training/figures";
+import { motionOf } from "@/lib/training/variants";
 import { syncRecipes } from "@/seed/bootstrap";
 import { seedBase } from "@/seed/seed";
 

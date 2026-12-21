@@ -5,15 +5,15 @@
 import type { Angles, Constraints } from "./skeleton";
 import { tempo, type Key, type Motion } from "./motion";
 
-const G = 183; // hauteur des chevilles et des mains posées au sol
-const STAND: Angles = { torso: 2, neck: 0, thighN: 2, shinN: -2, thighF: 2, shinF: -2, upperN: 4, foreN: 8, upperF: 2, foreF: 6 };
-const stand = (o: Partial<Angles>): Angles => ({ ...STAND, ...o });
-const feet = (x = 100): Constraints => ({ anchor: "ankleN", at: [x, G] });
+export const G = 183; // hauteur des chevilles et des mains posées au sol
+export const STAND: Angles = { torso: 2, neck: 0, thighN: 2, shinN: -2, thighF: 2, shinF: -2, upperN: 4, foreN: 8, upperF: 2, foreF: 6 };
+export const stand = (o: Partial<Angles>): Angles => ({ ...STAND, ...o });
+export const feet = (x = 100): Constraints => ({ anchor: "ankleN", at: [x, G] });
 
 // Kettlebell tenue par les cornes contre le sternum : la boule pend sous les mains.
-const GOBLET = { upperN: 18, foreN: 172, upperF: 14, foreF: 170 };
-const hornsBell = { hand: "handN" as const, dx: 2, dy: 9 };
-const hangBell = { hand: "handN" as const, dx: 0, dy: 11 };
+export const GOBLET = { upperN: 18, foreN: 172, upperF: 14, foreF: 170 };
+export const hornsBell = { hand: "handN" as const, dx: 2, dy: 9 };
+export const hangBell = { hand: "handN" as const, dx: 0, dy: 11 };
 
 export const MOTIONS: Record<string, Motion> = {
   goblet: {
@@ -246,7 +246,7 @@ MOTIONS.jPlank = MOTIONS.plank;
 
 // ---------- Sans matériel (bodyweight.ts) ----------
 // Une chaise, une table solide, le sol : de quoi garder les mêmes familles que la kettlebell.
-const HIPS = { upperN: 14, foreN: -34, upperF: 12, foreF: -36 }; // mains sur les hanches
+export const HIPS = { upperN: 14, foreN: -34, upperF: 12, foreF: -36 }; // mains sur les hanches
 const TABLE: [number, number] = [126, 122]; // bord de la table, là où les mains tiennent
 Object.assign(MOTIONS, {
   bwSquat: {
@@ -323,7 +323,7 @@ function seated(): Angles {
   return { torso: 4, neck: 0, thighN: 90, shinN: 90, thighF: 88, shinF: 88, upperN: 0, foreN: 0, upperF: 0, foreF: 0, footN: 90, footF: 90 };
 }
 /** Assise sur une chaise, cuisses à l'horizontale, tibias verticaux. */
-function sitting(): Angles {
+export function sitting(): Angles {
   return { torso: 0, neck: 0, thighN: 90, shinN: 0, thighF: 88, shinF: 0, upperN: 0, foreN: 0, upperF: 0, foreF: 0 };
 }
 /** Vue de face en demi-squat : bassin en x, chevilles posées ; mains sur les hanches. */
@@ -338,14 +338,14 @@ function side(lift: number): Angles {
   return { torso: 90, neck: 0, thighN: lift, shinN: lift, thighF: -90, shinF: -90, upperN: 90, foreN: 90, upperF: -88, foreF: -88, footN: 90 - (lift + 90), footF: 90 };
 }
 
-function plank(t: number, bend: number): Angles {
+export function plank(t: number, bend: number): Angles {
   return { torso: t, neck: 0, thighN: -t + bend, shinN: -t, thighF: -t + bend, shinF: -t, upperN: 0, foreN: 0, upperF: 0, foreF: 0, footN: -62, footF: -62 };
 }
 
-function lying(o: Partial<Angles>): Angles {
+export function lying(o: Partial<Angles>): Angles {
   return { torso: 90, neck: 0, thighN: -148, shinN: -18, thighF: -146, shinF: -20, upperN: 178, foreN: 178, upperF: -84, foreF: -90, footN: 0, footF: 0, ...o };
 }
-function lyingC(): Constraints {
+export function lyingC(): Constraints {
   return { anchor: "hip", at: [80, 176], ik: { ankleN: { at: [48, G], bend: -1 }, ankleF: { at: [46, G], bend: -1 } } };
 }
 
@@ -366,23 +366,4 @@ function rowMotion(pull: number, hold: number, lower: number): Motion {
     ],
     props: [{ kind: "sofa", x: 140, y: 146, w: 58, h: 40, back: "right" }],
   };
-}
-
-/** La figure d'un exercice : celle du programme (exercice inventé), sinon celle de la bibliothèque. */
-export function motionOf(p: { motions?: Record<string, Motion> } | null | undefined, ex: string): Motion | null {
-  return p?.motions?.[ex] ?? MOTIONS[ex] ?? null;
-}
-
-/** La figure de repli du rythme guidé : la planche. */
-export const GUIDE_FALLBACK = "jPlank";
-
-/** L'id de la figure qui rythme une série : celle de l'exercice, sinon la planche (un programme a toujours ses
- * figures ; filet de sécurité). L'API de l'app la donne pour que l'app dessine la même courbe que le site. */
-export function guideFigureId(p: { motions?: Record<string, Motion> } | null | undefined, ex: string): string {
-  return motionOf(p, ex) ? ex : GUIDE_FALLBACK;
-}
-
-/** La figure qui rythme une série (voir `guideFigureId`). Le site et l'API de l'app en tirent la même durée de répétition. */
-export function guideMotion(p: { motions?: Record<string, Motion> } | null | undefined, ex: string): Motion {
-  return motionOf(p, guideFigureId(p, ex)) ?? MOTIONS[GUIDE_FALLBACK];
 }

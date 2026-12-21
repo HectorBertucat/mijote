@@ -5,16 +5,16 @@
 // Dessin : src/lib/training/draw.ts (membres galbés, ombre, tapis, matériel) ; couleurs en jetons uniquement.
 import { createContext, useContext, useEffect, useState } from "react";
 import { drawFigure, VIEWBOX, type Paint } from "@/lib/training/draw";
-import { MOTIONS } from "@/lib/training/figures";
+import { libraryFigure } from "@/lib/training/variants";
 import { sample, type Frame, type Motion } from "@/lib/training/motion";
 
 /** Figures des exercices inventés (programme créé par l’IA), posées par la page Entraînement. */
 export const MotionsContext = createContext<Record<string, Motion>>({});
 
-/** La figure d’un exercice : celle du programme, sinon celle de la bibliothèque. */
-export function useMotion(ex: string): Motion | null {
+/** La figure d’un exercice : celle du programme, sinon celle de la bibliothèque, au cran `level` de son échelle. */
+export function useMotion(ex: string, level = 0): Motion | null {
   const extra = useContext(MotionsContext);
-  return extra[ex] ?? MOTIONS[ex] ?? null;
+  return extra[ex] ?? libraryFigure(ex, level)?.motion ?? null;
 }
 
 /** Préférence « réduire les animations » du système. */
@@ -66,9 +66,9 @@ const PAINT: Record<Paint, string> = {
 };
 
 /** Image du mouvement à l’instant `t`. Avec « réduire les animations », la pose clé la plus parlante, fixe. */
-export function KbFigure({ ex, t, className = "", label }: { ex: string; t: number; className?: string; label?: string }) {
+export function KbFigure({ ex, level = 0, t, className = "", label }: { ex: string; level?: number; t: number; className?: string; label?: string }) {
   const reduced = useReducedMotion();
-  const m = useMotion(ex);
+  const m = useMotion(ex, level);
   if (!m) return null;
   // Pose fixe : la fin de la première étape, qui va vers la pose 1 (bas du squat, bras tendu…).
   const f = sample(m, reduced ? (m.steps[0]?.dur ?? 0) * 0.999 : t);
@@ -86,12 +86,12 @@ export function KbFigure({ ex, t, className = "", label }: { ex: string; t: numb
 }
 
 /** Figure qui tourne seule (bibliothèque), avec la phase en cours sous le dessin. */
-export function LoopingFigure({ ex, className = "", caption = true, size }: { ex: string; className?: string; caption?: boolean; size?: number }) {
+export function LoopingFigure({ ex, level = 0, className = "", caption = true, size }: { ex: string; level?: number; className?: string; caption?: boolean; size?: number }) {
   const t = useMotionClock(true);
-  const f = frameAt(useMotion(ex), t);
+  const f = frameAt(useMotion(ex, level), t);
   return (
     <div className={className} style={size ? { width: size } : undefined}>
-      <KbFigure ex={ex} t={t} />
+      <KbFigure ex={ex} level={level} t={t} />
       {caption && f && (
         <p className="mt-1 text-center text-[13px] font-semibold text-ink-2" aria-hidden>
           {f.label}

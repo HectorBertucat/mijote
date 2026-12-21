@@ -4,7 +4,7 @@
 // mini-bande, chaise, canapé, banc, plan de travail. Sortie : des tracés SVG (`d`) et leur « peinture »,
 // que l'interface colore avec les jetons du thème (KbFigure) et que l'API de l'app peut reprendre. Pur.
 import type { Frame, Motion, Prop } from "./motion";
-import { solve, type Joint, type Pt } from "./skeleton";
+import { BONES, solve, type Joint, type Pt } from "./skeleton";
 
 /** Cadre commun : assez haut pour un bras tendu au-dessus de la tête. */
 export const VIEWBOX = "0 -22 200 214";
@@ -86,6 +86,11 @@ function prop(p: Prop): Prim[] {
         { d: roundRect(x, y + 5, w, h - 5, 2), paint: "prop" },
         { d: roundRect(x + 5, y + 14, 2.5, 12, 1.2), paint: "propEdge" },
         { d: roundRect(x - 3, y, w + 3, 5, 1.5), paint: "propEdge" },
+      ];
+    case "door":
+      return [
+        { d: roundRect(x, y, w, h, 1.5), paint: "prop" },
+        { d: roundRect(back === "left" ? x + w - 1 : x - 3, 84, 4, 9, 1.5), paint: "propEdge" },
       ];
     default:
       // Banc (ou boîte) : un plateau rembourré sur deux pieds.
@@ -190,6 +195,15 @@ export function drawFigure(f: Frame, m: Motion): Prim[] {
   if (mini) out.push({ d: `M${P(add(s.kneeN, [0, 5]))}L${P(add(s.kneeF, [0, 5]))}`, paint: "tool", stroke: 3.2 });
   if (band?.kind === "band" && band.to.includes("handN")) out.push({ d: `M${P(s[band.from])}L${P(s.handN)}`, paint: "tool", stroke: 2.4 });
   if (dumb?.kind === "dumbbell" && dumb.hands.includes("handN")) out.push(...dumbbell(s, "N", "tool"));
+  const bag = gear.find((g) => g.kind === "bag");
+  if (bag?.kind === "bag") {
+    // Sac à dos : contre la poitrine (dans l'axe du buste) ou pendu à la main éloignée.
+    const u: Pt = [(s.shoulder[0] - s.hip[0]) / BONES.torso, (s.shoulder[1] - s.hip[1]) / BONES.torso];
+    const n: Pt = [-u[1], u[0]];
+    const a = bag.at === "chest" ? add(add(s.hip, u, 24), n, 14) : add(s.handF, [0, 8]);
+    const b = bag.at === "chest" ? add(add(s.hip, u, 40), n, 14) : add(s.handF, [0, 20]);
+    out.push({ d: capsule(a, b, 8, 7), paint: bag.at === "chest" ? "tool" : "toolFar" });
+  }
   if (f.bell && f.bell.hand !== "handF" && !dumb) out.push(...kettlebell(f.bell.handle, f.bell.at, "tool"));
   return out;
 }

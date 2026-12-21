@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { openDb } from "@/lib/db/open";
 import { appApi, type AppRequest } from "@/lib/app-api/core";
 import { JOINT_ORDER, figureData } from "@/lib/app-api/figures";
-import { GUIDE_FALLBACK, MOTIONS, guideMotion } from "@/lib/training/figures";
+import { MOTIONS } from "@/lib/training/figures";
+import { GUIDE_FALLBACK, guideMotion } from "@/lib/training/variants";
 import { KB_TEMPLATE } from "@/lib/training/program";
 import { assignProgram } from "@/lib/training/programs";
 import { keyLevel } from "@/lib/training/rhythm";
@@ -209,6 +210,28 @@ test("api app : un exercice sans figure est rythmé par la figure de repli, serv
   assert.ok(!("sansFigure" in f.figures));
   assert.equal(f.figures[GUIDE_FALLBACK].cycle, e.cycle);
   assert.equal(f.figures[GUIDE_FALLBACK].keys, site.keys.length);
+});
+
+test("api app : le cran choisi en séance change la figure, le tempo et la fin de la série ; la 3D sur demande", () => {
+  const { alex, call } = setup();
+  const t0 = Date.parse("2026-10-20T08:00:00Z");
+  type V = { live: { state: { phaseEndsAt?: number }; view: { exercise: { level: number; cycle: number; variants: { figure: string; cycle: number }[] } } } };
+  const id = (call(alex, "POST", "sport/seance", { type: "A" }, t0).body as { live: { id: string } }).live.id;
+  call(alex, "POST", `sport/seance/${id}/action`, { action: "next" }, t0);
+  const v = call(alex, "POST", `sport/seance/${id}/geste`, { k: "level", ex: "goblet", level: 1 }, t0).body as V;
+  assert.equal(v.live.view.exercise.level, 1);
+  assert.equal(v.live.view.exercise.cycle, 7.4); // pause de 3 s en bas
+  assert.equal(v.live.view.exercise.variants[1].figure, "goblet:1");
+  const g = call(alex, "POST", `sport/seance/${id}/geste`, { k: "guide", at: 1, on: true, reps: 10, lead: 0 }, t0).body as V;
+  assert.equal(g.live.state.phaseEndsAt, t0 + 74_000);
+  type F = { drawing: { d3?: { bones: string[] } }; figures: Record<string, { cycle: number; d3?: { paths: unknown[] } }> };
+  const f = call(alex, "GET", "sport/figures?ex=goblet:1,goblet:0&d3=1").body as F;
+  assert.equal(f.figures["goblet:1"].cycle, 7.4);
+  assert.equal(f.figures["goblet:0"].cycle, 5.4);
+  assert.equal(f.figures["goblet:0"].d3!.paths.length, 1);
+  assert.equal(f.drawing.d3!.bones.length, 27);
+  const plain = call(alex, "GET", "sport/figures?ex=goblet").body as F;
+  assert.ok(!plain.figures.goblet.d3 && !plain.drawing.d3);
 });
 
 test("api app : les plats, manger une portion, annuler, réajuster", async () => {

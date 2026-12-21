@@ -144,8 +144,12 @@ export function act(p: Program, l: Live, a: LiveAction, now: number, workouts: W
       sets[a.set - 1] = Math.max(0, Math.round(a.value));
       return { ...l, log: { ...l.log, [a.ex]: sets } };
     }
-    case "level":
-      return { ...l, levels: { ...l.levels, [a.ex]: a.level } };
+    case "level": {
+      const next = { ...l, levels: { ...l.levels, [a.ex]: a.level } };
+      // Changer de cran en pleine série change son tempo : elle repart, après la mise en place.
+      const s = l.steps[l.i];
+      return s?.k === "ex" && s.ex === a.ex && l.cur.guide != null && l.cur.paused == null ? { ...next, cur: { ...l.cur, guide: now + optsOf(l).lead * 1000 } } : next;
+    }
     case "reps":
       return { ...l, cur: { ...l.cur, reps: Math.max(1, Math.round(a.reps)) } };
     case "guide": {

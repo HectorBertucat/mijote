@@ -38,6 +38,7 @@ L'app Mijote Santé affiche Santé, le journal, les plats du batch, la course et
 | `GET course/sorties?before=&limit=` | `{ runs, more }` : les sorties, de la plus récente à la plus ancienne, avant le jour `before` (exclu), `limit` 20 par défaut (100 au plus) ; chacune avec `sampleId` et `uuid` (l'uuid HealthKit de la séance envoyée par l'app) ; `more` : il en reste |
 | `GET sport` | `{ today, program, workouts, apple, guide, live, partner, away }` ; `away` (annoncé par `"materiel"`) : `{ since, until, main }` pendant le mode sans matériel (`program` est alors le programme au poids du corps, `main` le nom du programme habituel qui revient après `until`, inclus ; `until` absent : jusqu'à ce qu'on l'arrête), absent sinon. `workouts[].programId` : le programme de la séance (absent pour les séances d'avant) |
 | `GET sport/figures?ex=a,b&programme=` | `{ drawing, figures }` : les figures animées (tous les exercices du programme si `ex` est vide, plus la figure de repli `jPlank` si l'un d'eux n'a pas la sienne) |
+| `GET sport/figures?ex=a:1,b:0&d3=1` | les mêmes à un cran donné, avec leur version 3D (annoncé par `"crans"` et `"figures3d"`, ci-dessous) |
 | `GET sport/figures/<id>` | une figure seule : `{ id, version, loop, cycle, fps, keys, steps, cues, frames, props, gear, accessories, muscles }` |
 | `GET sport/historique?sport=&before=&limit=&toutes=` | (annoncé par `"historique"`) `{ items, more, weeks, sports, activities, kettlebellKg }` : toutes les séances de la plus récente à la plus ancienne (carnet guidé, Apple Santé, notées à la main ; les marches de moins de 20 min seulement avec `toutes=1`), avant le jour `before` (exclu), `limit` 40 par défaut (200 au plus), d'un sport (`sports[].id`). Chaque `items[]` : `{ id, date, start?, sport, label, source (carnet, apple, manuel), minutes?, distanceM?, kcal?, hrAvg?, hrMax?, pace? ({ sec, per: km ou 100m }), effort?, note?, recordedAs?, guided?, removable }` ; `guided` (séance du carnet) : `{ programId?, programName?, type, volumeKg?, workSec?, exercises: [{ id, name, sets, unit (reps ou s), uni, level, variant?, kg?, kgEstimated, volumeKg?, reps?, sec? }] }`. `weeks` : les 12 dernières semaines `{ week (lundi), count, minutes, bySport }` |
 | `GET sport/conseil` | (annoncé par `"conseil"`) `{ readiness, progress }`. `readiness` : `{ today, tomorrow, nextRun?, facts }` ; un jour : `{ date, headline, run, strength?, swim, assumes? }`, chaque conseil `{ status (go, easy, rest), title, why }` (`run` a aussi `kind` : footing, sortie_longue ou reprise, et `minutes`) ; `tomorrow.assumes` : le conseil d'aujourd'hui supposé suivi ; `nextRun` : `{ date, restDays }`. `progress[]` : `{ sport (force, course, natation), title, headline, good[], watch[], metrics[] ({ label, value, delta?, tone }), series[] ({ date, value }), seriesLabel, sessions }` (allure en secondes : plus bas = plus vite) |
@@ -250,6 +251,26 @@ Le serveur applique le geste à l'heure du serveur (le même `act` que le site, 
 | `next`, `skip`, `previous` | étape suivante, suivante, précédente |
 | `auto_on`, `auto_off` | mode automatique (gardé pour la personne) |
 | `log` | note la série en cours (`reps`, sinon l'objectif) ou le finisher, et passe à la suite. La charge et l'effort ressenti ne sont pas encore gardés par Mijote : ne pas les envoyer |
+
+## Les crans (`"crans"`, ajouté le 21/12)
+
+`program.exercises[]` et `view.exercise` donnent `variants: [{ level, name, cycle, figure }]`, un par cran de l'échelle, et `kg` (le poids de la kettlebell du programme, si l'exercice en demande une). `level`, `cycle` : ceux du cran en cours ; dans une séance, **le cran choisi pendant la séance** (`geste` `{ k: "level", ex, level }`), pris en compte tout de suite. `figure` : la clé à demander à `GET sport/figures?ex=goblet:0,goblet:1` ; la réponse range la figure sous la même clé. Un id sans cran donne la figure au cran de la dernière fois. Changer le cran de l'exercice en cours pendant le rythme guidé fait repartir la série après la mise en place.
+
+## Les figures en 3D (`"figures3d"`, ajouté le 21/12)
+
+Avec `&d3=1`, `GET sport/figures` ajoute `drawing.d3` et `figures[ex].d3`. Méthode et format du corps : docs/sport.md § Les figures en 3D.
+
+```
+drawing.d3: { bones: [27 noms], samples: 13, quat: 10000, length: 100 }
+d3: { paths: [{ from, to, root: [x, y, z, …], q: [x, y, z, w, …], bell?: [x, y, z, qx, qy, qz, qw, …] }],
+      efforts: [{ kind, effort }], props: [{ kind, min, max, back? }], gear, center, half, view, works?, alternate, kg? }
+```
+
+- `paths` : un trajet par paire de poses clés visitée (`from < to`) ; le retour se lit à l'envers. `samples` échantillons à parts égales de la part du chemin `e` (0 à 1), bouts compris (un seul si la figure ne bouge pas). À l'étape `i` du tempo, de la pose `p` à `steps[i].to`, `e = ease(temps / dur)`, la même courbe que la bille du rythme. `q` : l'orientation de chaque os dans le repère du monde, dans l'ordre de `bones` (÷ `quat`), y le long de l'os et x vers son devant ; `root` : le milieu des hanches (÷ `length`). Repère : x vers l'avant du dessin, y vers le haut (sol à 0), z vers nous.
+- `efforts` : un par étape de `steps` ; `kind` : `monte`, `descend`, `tient`, `souffle` ; `effort` de 0 à 1.
+- `props` : les meubles, en boîtes (`kind` : `bench`, `chair`, `sofa`, `counter`, `door`, `table`). `gear` : comme pour la figure de profil, avec `{ kind: "bag", at: "chest" | "handF" }`.
+- `center`, `half` : le milieu et la demi-taille de tout le geste (cadrage) ; `view` : le meilleur point de vue en degrés, tour (0 de profil, 90 de face, négatif de dos) et hauteur.
+- `works` : `R` ou `L`, le côté du corps qui travaille au premier côté d'un exercice unilatéral ; le second côté est le miroir (z → −z). `alternate` : une répétition sur deux en miroir (dead bug).
 
 ## Les figures
 
