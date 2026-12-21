@@ -11,6 +11,7 @@ import { checkMotion } from "@/lib/training/motion-check";
 import { poseBetween, isSupine } from "@/lib/training/pose3d";
 import { KB_TEMPLATE } from "@/lib/training/program";
 import { dist3 } from "@/lib/training/quat";
+import { solve } from "@/lib/training/skeleton";
 import { BONES3, K3 } from "@/lib/training/rig3d";
 import { figureLevel, figureOf, guideMotion, libraryFigure, VARIANTS } from "@/lib/training/variants";
 
@@ -64,6 +65,22 @@ test("poses 3D : segments de longueur fixe, rien sous le sol, aucun os qui se re
       }
       from = s.to;
     }
+  }
+});
+
+test("un genou plie toujours vers l'avant, dans le dessin comme en 3D", () => {
+  for (const { ex, level, f } of every) {
+    const { motion: m, depth: d } = f, supine = d.supine ?? isSupine(m);
+    if (supine || d.frontal) continue;
+    m.keys.forEach((k, i) => {
+      const s = solve(k.a, k.c);
+      for (const side of ["N", "F"] as const) {
+        const hip = s.hip, knee = s[`knee${side}`], ankle = s[`ankle${side}`];
+        // À droite de la ligne hanche → cheville (y vers le bas) : devant.
+        const cross = (ankle[0] - hip[0]) * (knee[1] - hip[1]) - (ankle[1] - hip[1]) * (knee[0] - hip[0]);
+        assert.ok(cross / Math.hypot(ankle[0] - hip[0], ankle[1] - hip[1]) < 3, `${ex}:${level} pose ${i} : genou ${side} à l'envers`);
+      }
+    });
   }
 });
 

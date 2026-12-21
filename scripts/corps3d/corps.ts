@@ -1,10 +1,7 @@
-// Le corps 3D des figures : maillage MakeHuman (CC0) ramené au squelette de rig3d.ts, tête de mannequin, 27 os,
-// et une texture qui dit où est chaque muscle. Rend de quoi écrire le fichier de l'app (generer.ts) et les
-// aperçus (apercu.ts). Déterministe : mêmes sources, même résultat.
-import { MUSCLES_ALL } from "../../src/lib/training/muscles";
+// Le mannequin : maillage MakeHuman (CC0) ramené au squelette de rig3d.ts, tête sans visage, 27 os. Il donne la
+// tête, les mains, les pieds et les poids d'articulation du corps anatomique (ecorche.ts).
 import { BONES3, K3, REST3, type Bone, type Side } from "../../src/lib/training/rig3d";
 import { add, cross, dot, frame, halfTwist, len, lerp3, mul, norm, orth, sub, type Basis, type V3 } from "../../src/lib/training/quat";
-import { inside, PATCHES, type Region } from "./muscles";
 import { shaped, type Sex, type Source } from "./source";
 
 const SCALE = 9.6; // décimètres de MakeHuman → unités des figures
@@ -162,19 +159,21 @@ export async function buildBody(dir: string, src: Source, sex: Sex, muscle: numb
 }
 
 /** Les repères des os au repos, avec les mêmes conventions que le solveur (pose3d.ts). */
-function bindFrames(j: Record<Bone, V3>): Record<Bone, Basis> {
+export function bindFrames(j: Record<Bone, V3>, palmsForward = false): Record<Bone, Basis> {
   const up: Basis = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   const out: Partial<Record<Bone, Basis>> = { pelvis: up, spine: up, chest: up, neck: up, head: up };
   for (const s of ["R", "L"] as Side[]) {
     const g = (b: string) => j[`${b}${s}` as Bone];
     const upper = sub(g("fore"), g("upper")), fore = sub(g("hand"), g("fore")), hand = sub(g("fingerA"), g("hand"));
-    const hinge = norm(cross(upper, fore)); // axe de flexion du coude
+    // Axe de flexion du coude ; bras tendu, paumes vers l'avant (position anatomique) : de travers.
+    const sg = s === "R" ? 1 : -1;
+    const hinge = palmsForward ? orth([0, 0, 1], norm(add(norm(upper), norm(fore)))) : norm(cross(upper, fore));
     out[`clav${s}`] = frame(sub(g("upper"), g("clav")), [1, 0, 0]);
     out[`upper${s}`] = frame(upper, cross(hinge, norm(upper)));
     out[`fore${s}`] = frame(fore, cross(hinge, norm(fore)));
     // Paume : au repos, elle regarde vers le corps et un peu vers le bas (du côté où se plient les doigts).
     const curl = sub(g("fingerB"), g("fingerA"));
-    const palm = orth(curl, norm(hand));
+    const palm = palmsForward ? orth([1, 0, -0.25 * sg], norm(hand)) : orth(curl, norm(hand));
     out[`hand${s}`] = frame(hand, palm);
     out[`twist${s}`] = halfTwist(out[`fore${s}`]!, out[`hand${s}`]!, s === "R" ? 1 : -1);
     out[`fingerA${s}`] = frame(curl, sub(mul(norm(hand), -dot(norm(curl), palm)), mul(palm, -dot(norm(curl), norm(hand)))));
@@ -186,127 +185,4 @@ function bindFrames(j: Record<Bone, V3>): Record<Bone, Basis> {
     out[`toe${s}`] = out[`foot${s}`]!;
   }
   return out as Record<Bone, Basis>;
-}
-
-/** Texture des muscles (RVBA) : numéro du muscle × 8, relief, fibres, vêtement (short 255, haut 128). */
-export function bakeMuscles(src: Source, body: Body, size: number): Uint8Array {
-  const img = new Uint8Array(size * size * 4);
-  const filled = new Uint8Array(size * size);
-  const J = body.joints;
-  const slices = torsoAxis(src, body);
-  const regionOf = (b: Bone): Region[] => {
-    const n = b.replace(/[RL]$/, "");
-    if (b === "pelvis") return ["torso", "thigh"];
-    if (b === "spine" || b === "chest" || b === "neck") return ["torso"];
-    if (n === "clav") return ["torso", "upper"];
-    if (n === "upper") return ["upper", "torso"];
-    if (n === "fore" || n === "twist") return ["fore", "upper"];
-    if (n === "thigh") return ["thigh", "torso"];
-    if (n === "shin") return ["shin", "thigh"];
-    return [];
-  };
-  const limb = (r: Region, s: Side): { o: V3; b: Basis; l: number } | null => {
-    const ends = { thigh: ["thigh", "shin"], shin: ["shin", "foot"], upper: ["upper", "fore"], fore: ["fore", "hand"] }[r as "thigh"];
-    if (!ends) return null;
-    const o = J[`${ends[0]}${s}` as Bone];
-    const d = sub(J[`${ends[1]}${s}` as Bone], o);
-    return { o, b: body.binds[`${ends[0]}${s}` as Bone], l: len(d) };
-  };
-  const limbs = Object.fromEntries((["R", "L"] as Side[]).flatMap((s) => (["thigh", "shin", "upper", "fore"] as Region[]).map((r) => [r + s, limb(r, s)!])));
-
-  const paint = (p: V3, bones: Set<Bone>, px: number) => {
-    const s: Side = p[2] >= 0 ? "R" : "L";
-    const regions = new Set([...bones].flatMap(regionOf));
-    const co: Partial<Record<Region, { th: number; h: number; sx: number; sy: number }>> = {};
-    for (const r of regions) {
-      if (r === "torso") {
-        const cx = slices(p[1]);
-        const z = Math.abs(p[2]), x = p[0] - cx;
-        co[r] = { th: (Math.atan2(z, x) * 180) / Math.PI, h: p[1], sx: (Math.PI / 180) * Math.max(6, Math.hypot(x, z)), sy: 1 };
-      } else {
-        const L = limbs[r + s], d = sub(p, L.o);
-        const x = dot(d, L.b[0]), z = dot(d, L.b[2]) * (s === "R" ? 1 : -1);
-        // z du repère d'un membre qui pend (y vers le bas) regarde vers l'intérieur : on le retourne.
-        co[r] = { th: (Math.atan2(-z, x) * 180) / Math.PI, h: dot(d, L.b[1]) / L.l, sx: (Math.PI / 180) * Math.max(3, Math.hypot(x, z)), sy: L.l };
-      }
-    }
-    let best = 0, id = 0, fib = 0;
-    for (const t of PATCHES) {
-      const c = co[t.r];
-      if (!c) continue;
-      const w = t.p.some((q) => q[0] > 190) && c.th < 90 ? c.th + 360 : t.p.some((q) => q[0] < -90) && c.th > 90 ? c.th - 360 : c.th;
-      const d = inside(t.p, w, c.h, c.sx, c.sy);
-      if (d <= best) continue;
-      best = d;
-      id = t.m ? MUSCLES_ALL.indexOf(t.m) + 1 : 0;
-      const a = ((t.f ?? 0) * Math.PI) / 180;
-      const u = w * c.sx * Math.cos(a) - c.h * c.sy * Math.sin(a);
-      fib = 0.5 + 0.5 * Math.sin(u * 5.2);
-    }
-    const h = Math.min(1, best / 3.2);
-    const o = px * 4;
-    img[o] = id * 8;
-    img[o + 1] = Math.round(255 * Math.sqrt(1 - (1 - h) * (1 - h)));
-    img[o + 2] = Math.round(255 * fib * Math.min(1, best / 1.2));
-    const thigh = limbs["thigh" + s];
-    const tt = dot(sub(p, thigh.o), thigh.b[1]) / thigh.l;
-    const legs = regions.has("thigh");
-    // Le haut s'arrête à l'aisselle : le bras commence à un cinquième de sa longueur.
-    const armL = limbs["upper" + s], da = sub(p, armL.o), ta = dot(da, armL.b[1]) / armL.l;
-    const arm = [...bones].some((b) => /^(fore|twist|hand|finger)/.test(b)) || ([...bones].some((b) => /^upper/.test(b)) && ta > 0.14 && len(sub(da, mul(armL.b[1], ta * armL.l))) < 6.6);
-    img[o + 3] = !arm && ((legs && p[1] < 9.5 && tt < 0.36) || (!legs && p[1] < 9.5 && p[1] > -14)) ? 255 : !arm && p[1] > 26 && p[1] < 41 ? 128 : 0;
-    filled[px] = 1;
-  };
-
-  for (const f of src.faces)
-    for (let i = 1; i + 1 < f.length; i++) {
-      const tri = [f[0], f[i], f[i + 1]];
-      const [a, b, c] = tri.map(([, t]) => [src.uvs[t][0] * size - 0.5, (1 - src.uvs[t][1]) * size - 0.5]);
-      const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
-      if (Math.abs(area) < 1e-9) continue;
-      const bones = new Set(tri.flatMap(([v]) => body.skin[v].b.filter((_, k) => body.skin[v].w[k] > 0.05).map((k) => BONES3[k])));
-      const pad = 0.7;
-      for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]) - pad)); y <= Math.min(size - 1, Math.ceil(Math.max(a[1], b[1], c[1]) + pad)); y++)
-        for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]) - pad)); x <= Math.min(size - 1, Math.ceil(Math.max(a[0], b[0], c[0]) + pad)); x++) {
-          let u = ((b[0] - x) * (c[1] - y) - (c[0] - x) * (b[1] - y)) / area;
-          let v = ((c[0] - x) * (a[1] - y) - (a[0] - x) * (c[1] - y)) / area;
-          const w = 1 - u - v;
-          if (u < -0.02 || v < -0.02 || w < -0.02) continue;
-          u = Math.max(0, u); v = Math.max(0, v);
-          const p = add(add(mul(body.pos[tri[0][0]], u), mul(body.pos[tri[1][0]], v)), mul(body.pos[tri[2][0]], Math.max(0, w)));
-          paint(p, bones, y * size + x);
-        }
-    }
-  dilate(img, filled, size, 6);
-  return img;
-}
-
-/** Le milieu du buste (avant-arrière) à chaque hauteur. */
-function torsoAxis(src: Source, body: Body): (y: number) => number {
-  const lo = new Map<number, number>(), hi = new Map<number, number>();
-  const used = new Set(src.faces.flatMap((f) => f.map(([v]) => v)));
-  for (const i of used) {
-    const p = body.pos[i];
-    if (Math.abs(p[2]) > 7 || !["pelvis", "spine", "chest"].includes(BONES3[body.skin[i].b[0]])) continue;
-    const k = Math.round(p[1] / 3);
-    lo.set(k, Math.min(lo.get(k) ?? 1e9, p[0]));
-    hi.set(k, Math.max(hi.get(k) ?? -1e9, p[0]));
-  }
-  const c = (k: number) => { const kk = Math.max(-1, Math.min(15, k)); return ((lo.get(kk) ?? -8) + (hi.get(kk) ?? 8)) / 2; };
-  return (y) => { const f = y / 3, k = Math.floor(f); return c(k) + (c(k + 1) - c(k)) * (f - k); };
-}
-
-/** Les pixels hors de la peau reprennent leur voisin : pas de liseré aux coutures de la texture. */
-function dilate(img: Uint8Array, filled: Uint8Array, n: number, times: number) {
-  for (let k = 0; k < times; k++) {
-    const add: [number, number][] = [];
-    for (let y = 0; y < n; y++)
-      for (let x = 0; x < n; x++) {
-        const i = y * n + x;
-        if (filled[i]) continue;
-        const j = [x > 0 ? i - 1 : -1, x < n - 1 ? i + 1 : -1, y > 0 ? i - n : -1, y < n - 1 ? i + n : -1].find((q) => q >= 0 && filled[q]);
-        if (j != null) add.push([i, j]);
-      }
-    for (const [i, j] of add) { filled[i] = 1; for (let c = 0; c < 4; c++) img[i * 4 + c] = img[j * 4 + c]; }
-  }
 }

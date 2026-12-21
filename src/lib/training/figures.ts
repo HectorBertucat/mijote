@@ -225,8 +225,8 @@ Object.assign(MOTIONS, {
 
   jRdl: {
     keys: [
-      { a: stand({ thighN: -2, thighF: -2, shinN: 2, shinF: 2, upperN: 4, foreN: 6, upperF: 2, foreF: 4 }), c: feet(104), bell: hangBell },
-      { a: stand({ torso: 78, neck: -10, thighN: -14, shinN: 6, thighF: -14, shinF: 6, upperN: 0, foreN: 0, upperF: -2, foreF: -2 }), c: feet(104), bell: hangBell },
+      { a: stand({ upperN: 4, foreN: 6, upperF: 2, foreF: 4 }), c: feet(104), bell: hangBell },
+      { a: stand({ torso: 78, neck: -10, thighN: 22, shinN: -4, thighF: 21, shinF: -3, upperN: 0, foreN: 0, upperF: -2, foreF: -2 }), c: feet(104), bell: hangBell },
     ],
     steps: tempo(3, 0.4, 1, 0.4, { down: "Fesses vers l'arrière", bottom: "Dos plat, ça étire", up: "Serre les fesses" }),
   },
