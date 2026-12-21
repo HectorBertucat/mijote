@@ -798,9 +798,12 @@ export const workouts = sqliteTable(
     type: text("type").notNull(), // "A", "B"
     minutes: integer("minutes"),
     note: text("note"),
-    entries: json<{ ex: string; sets: number[]; level: number }[]>("entries").notNull(),
+    // kg : la charge tenue (kettlebell) ; sec : le temps de travail de l'exercice (séance guidée). Facultatifs.
+    entries: json<{ ex: string; sets: number[]; level: number; kg?: number; sec?: number }[]>("entries").notNull(),
     // Migration 0019 : le programme de la séance (null pour les séances d'avant : le programme principal).
     programId: text("program_id"),
+    // Migration 0020 : l'effort ressenti, de 1 à 10 (facultatif).
+    effort: integer("effort"),
   },
   (t) => [index("idx_workouts_person").on(t.personId, t.ts)]
 );

@@ -23,6 +23,8 @@ import { guideFigureId, guideMotion, motionOf } from "@/lib/training/figures";
 import { cycleDuration } from "@/lib/training/motion";
 import { lastFor, levelFor, nextType, ready, type Program, type Workout } from "@/lib/training/program";
 import { awayOf, mainProgramFor, programById, programFor, setAway } from "@/lib/training/programs";
+import { isMinorWalk, MANUAL_ACTIVITIES, SPORT_LABEL, weeklySummary } from "@/lib/training/history";
+import { addManualSession, HistoryError, loadHistory, removeHistoryItem, setKettlebellKg, type ManualSessionInput } from "@/lib/training/history-store";
 import { listWorkouts } from "@/lib/training/store";
 import { DRAWING, figureData, musclesData } from "./figures";
 import { ACTIONS, actionOf, clean, phaseOf } from "./state";
@@ -33,10 +35,11 @@ import { healthSamples, reserves, tasteFeedback } from "@/lib/db/schema";
 import { RATING_LABEL, RATINGS, TAG_LABEL, TASTE_TAGS, NOTE_MAX } from "@/lib/feedback/core";
 import { FeedbackError, saveFeedback } from "@/lib/feedback/store";
 import { and, eq, inArray } from "drizzle-orm";
+import { addDays } from "@/lib/week/propose";
 
 export const API_VERSION = 1;
 /** Ce que sait faire ce Mijote : l'app n'affiche que ce qui est annoncé. */
-export const FEATURES = ["sante", "series", "jour", "pesee", "plats", "bases", "course", "sorties", "sport", "seance", "actions", "attente", "figures", "muscles", "rythme", "statut", "terminer", "gouts", "materiel"] as const;
+export const FEATURES = ["sante", "series", "jour", "pesee", "plats", "bases", "course", "sorties", "sport", "seance", "actions", "attente", "figures", "muscles", "rythme", "statut", "terminer", "gouts", "materiel", "historique"] as const;
 
 export interface AppRequest {
   method: "GET" | "POST";
@@ -346,6 +349,48 @@ function sport(db: Db, p: Person, today: string) {
   });
 }
 
+// ─── Historique des séances (src/lib/training/history.ts) ───
+
+function historique(db: Db, p: Person, q: URLSearchParams, today: string): ApiReply {
+  const sport = q.get("sport");
+  const before = q.get("before");
+  const limit = Math.max(1, Math.min(200, Number(q.get("limit")) || 40));
+  const all = loadHistory(db, p.id).filter((i) => (q.get("toutes") ? true : !isMinorWalk(i)));
+  const list = all.filter((i) => (!sport || i.sport === sport) && (!isDate(before) || i.date < before));
+  const monday = addDays(today, -((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7));
+  const weeks = weeklySummary(all).filter((w) => w.week > addDays(monday, -7 * 12));
+  const main = mainProgramFor(db, p.id);
+  return ok({
+    items: list.slice(0, limit),
+    more: list.length > limit,
+    weeks,
+    sports: Object.entries(SPORT_LABEL).map(([id, label]) => ({ id, label, count: all.filter((i) => i.sport === id).length })).filter((s) => s.count > 0),
+    activities: MANUAL_ACTIVITIES.map(({ activity, label }) => ({ activity, label })),
+    kettlebellKg: main?.kettlebellKg ?? null,
+  });
+}
+
+function historiquePost(db: Db, p: Person, path: string[], body: unknown, today: string): ApiReply {
+  try {
+    if (path[2] === "supprimer") {
+      const id = z.object({ id: z.string().max(80) }).safeParse(body);
+      if (!id.success) return fail("{ id } attendu");
+      return removeHistoryItem(db, p.id, id.data.id) ? ok({ message: "Séance supprimée." }) : fail("Séance introuvable, ou venue d'Apple Santé (elle se supprime dans l'app Santé).", 404);
+    }
+    if (path[2] === "kettlebell") {
+      const kg = z.object({ kg: z.number().min(1).max(100).nullable() }).safeParse(body);
+      if (!kg.success) return fail("{ kg } attendu (1 à 100, ou null)");
+      const prog = setKettlebellKg(db, p.id, kg.data.kg);
+      return prog ? ok({ message: "Poids de la kettlebell noté.", kettlebellKg: prog.kettlebellKg ?? null }) : fail("Pas de programme en cours.", 404);
+    }
+    const id = addManualSession(db, p.id, body as ManualSessionInput, today);
+    return ok({ message: "Séance notée.", id });
+  } catch (e) {
+    if (e instanceof HistoryError) return fail(e.message);
+    throw e;
+  }
+}
+
 function materiel(db: Db, p: Person, body: unknown, today: string): ApiReply {
   const parsed = z.object({ on: z.boolean(), until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional() }).safeParse(body);
   if (!parsed.success) return fail("{ on, until? } attendu (until : AAAA-MM-JJ ou null)");
@@ -482,9 +527,9 @@ function seance(db: Db, p: Person, req: AppRequest, now: number): ApiReply {
     return next ? ok({ live: liveView(db, next, now) }) : fail("geste impossible");
   }
   if (req.method === "POST" && verb === "fin") {
-    const parsed = z.union([z.object({ note: z.string().max(2000) }), z.object({ abandon: z.literal(true) })]).safeParse(req.body);
-    if (!parsed.success) return fail("{ note } ou { abandon: true } attendu");
-    const r = endLive(db, row.id, "note" in parsed.data ? { note: parsed.data.note } : null, now);
+    const parsed = z.union([z.object({ note: z.string().max(2000), effort: z.number().int().min(1).max(10).nullable().optional() }), z.object({ abandon: z.literal(true) })]).safeParse(req.body);
+    if (!parsed.success) return fail("{ note, effort? } ou { abandon: true } attendu");
+    const r = endLive(db, row.id, "note" in parsed.data ? { note: parsed.data.note, effort: parsed.data.effort ?? null } : null, now);
     return r.ok ? ok({ message: r.message, workoutId: r.workoutId ?? null }) : fail(r.message);
   }
   return fail("chemin inconnu", 404);
@@ -607,6 +652,10 @@ function route(db: Db, p: Person, req: AppRequest, now: number): ApiReply {
       return reglages(db, p, req.body);
     case "POST sport/materiel":
       return materiel(db, p, req.body, today);
+    case "GET sport/historique":
+      return historique(db, p, req.query, today);
+    case "POST sport/historique": // et sport/historique/supprimer, sport/historique/kettlebell
+      return historiquePost(db, p, req.path, req.body, today);
     case "GET sport/seance":
     case "POST sport/seance":
       return seance(db, p, req, now);

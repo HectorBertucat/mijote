@@ -797,15 +797,24 @@ function BonusOffer({ label, items, onSkip, onAdd }: { label?: string; items: st
 
 // ---------- Fin ----------
 
+/** L'effort ressenti en quatre mots, rangé sur l'échelle de 1 à 10 du carnet. */
+const EFFORTS = [
+  { value: 3, label: "Facile" },
+  { value: 5, label: "Correct" },
+  { value: 7, label: "Dur" },
+  { value: 9, label: "Très dur" },
+];
+
 function EndScreen({ p, live, id, now, onSaved, onBack }: { p: Program; live: Live; id: string; now: () => number; onSaved: () => void; onBack: () => void }) {
   const [note, setNote] = useState("");
+  const [effort, setEffort] = useState<number | null>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const minutes = Math.round((now() - live.t0) / 60000);
   const entries = entriesOf(live);
   const save = () =>
     start(async () => {
-      const r = await fetch(`/api/sante/seance/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ finish: { note } }) })
+      const r = await fetch(`/api/sante/seance/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ finish: { note, effort } }) })
         .then((x) => x.json() as Promise<{ ok: boolean; message: string }>)
         .catch(() => ({ ok: false, message: "Réseau coupé : réessaie." }));
       if (r.ok) onSaved();
@@ -840,6 +849,16 @@ function EndScreen({ p, live, id, now, onSaved, onBack }: { p: Program; live: Li
           </tbody>
         </table>
       </div>
+      <fieldset className="grid gap-2">
+        <legend className="label mb-2 text-ink-2">Effort ressenti (facultatif)</legend>
+        <div className="flex flex-wrap gap-2">
+          {EFFORTS.map((e) => (
+            <Button key={e.value} size="sm" variant={effort === e.value ? "ink" : "secondary"} aria-pressed={effort === e.value} onClick={() => setEffort(effort === e.value ? null : e.value)}>
+              {e.label}
+            </Button>
+          ))}
+        </div>
+      </fieldset>
       <Field label="Une note\u00a0? Énergie, douleur, sensation">{(fid) => <Textarea id={fid} rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex.\u00a0: fente bulgare dure à gauche" />}</Field>
       {error && <p role="alert" className="text-small text-ko-ink">{error}</p>}
       <div className="flex flex-wrap gap-2">

@@ -27,7 +27,7 @@ const LiveSchema = z.object({
   pair: z.string().max(60).optional(),
   opts: z.object({ auto: z.boolean(), lead: z.number().int().min(0).max(30), change: z.number().int().min(0).max(90) }).optional(),
 });
-const Body = z.union([z.object({ expect: z.number().int(), live: LiveSchema }), z.object({ finish: z.object({ note: z.string().max(2000) }) }), z.object({ abandon: z.literal(true) })]);
+const Body = z.union([z.object({ expect: z.number().int(), live: LiveSchema }), z.object({ finish: z.object({ note: z.string().max(2000), effort: z.number().int().min(1).max(10).nullable().optional() }) }), z.object({ abandon: z.literal(true) })]);
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

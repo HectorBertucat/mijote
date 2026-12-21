@@ -39,6 +39,10 @@ L'app Mijote Santé affiche Santé, le journal, les plats du batch, la course et
 | `GET sport` | `{ today, program, workouts, apple, guide, live, partner, away }` ; `away` (annoncé par `"materiel"`) : `{ since, until, main }` pendant le mode sans matériel (`program` est alors le programme au poids du corps, `main` le nom du programme habituel qui revient après `until`, inclus ; `until` absent : jusqu'à ce qu'on l'arrête), absent sinon. `workouts[].programId` : le programme de la séance (absent pour les séances d'avant) |
 | `GET sport/figures?ex=a,b&programme=` | `{ drawing, figures }` : les figures animées (tous les exercices du programme si `ex` est vide, plus la figure de repli `jPlank` si l'un d'eux n'a pas la sienne) |
 | `GET sport/figures/<id>` | une figure seule : `{ id, version, loop, cycle, fps, keys, steps, cues, frames, props, gear, accessories, muscles }` |
+| `GET sport/historique?sport=&before=&limit=&toutes=` | (annoncé par `"historique"`) `{ items, more, weeks, sports, activities, kettlebellKg }` : toutes les séances de la plus récente à la plus ancienne (carnet guidé, Apple Santé, notées à la main ; les marches de moins de 20 min seulement avec `toutes=1`), avant le jour `before` (exclu), `limit` 40 par défaut (200 au plus), d'un sport (`sports[].id`). Chaque `items[]` : `{ id, date, start?, sport, label, source (carnet, apple, manuel), minutes?, distanceM?, kcal?, hrAvg?, hrMax?, pace? ({ sec, per: km ou 100m }), effort?, note?, recordedAs?, guided?, removable }` ; `guided` (séance du carnet) : `{ programId?, programName?, type, volumeKg?, workSec?, exercises: [{ id, name, sets, unit (reps ou s), uni, level, variant?, kg?, kgEstimated, volumeKg?, reps?, sec? }] }`. `weeks` : les 12 dernières semaines `{ week (lundi), count, minutes, bySport }` |
+| `POST sport/historique` | `{ activity, date, time?, minutes, distanceM?, effort?, note? }` → `{ message, id }` : note une séance que la montre n'a pas enregistrée (`activity` parmi `activities[].activity`, `date` pas dans le futur, `minutes` 1 à 600, `effort` 1 à 10) |
+| `POST sport/historique/supprimer` | `{ id }` → `{ message }` : supprime une séance du carnet ou notée à la main (`removable`) ; 404 pour une séance d'Apple Santé |
+| `POST sport/historique/kettlebell` | `{ kg }` → `{ message, kettlebellKg }` : le poids de la kettlebell du programme habituel (1 à 100, ou null), noté ensuite avec chaque série qui en demande une |
 | `POST sport/materiel` | `{ on, until? }` → `{ message, away }` : active le mode sans matériel jusqu'au jour `until` inclus (AAAA-MM-JJ, ou null), ou l'arrête (`on: false`) ; relire `GET sport` ensuite |
 | `POST sport/reglages` | `{ auto?, lead?, change? }` → `{ guide }` : réglages du rythme guidé de la personne ; une séance en cours les prend tout de suite |
 | `GET sport/seance` | `{ live }` : la séance en cours de la personne (moins de 6 h) ; `live` absent s'il n'y en a pas |
@@ -46,7 +50,7 @@ L'app Mijote Santé affiche Santé, le journal, les plats du batch, la course et
 | `GET sport/seance/<id>` | `{ live }` ; avec `?since=<revision>` : attente longue, la réponse part dès que la séance passe au-delà de cette révision (ou se termine), au plus tard après 25 s |
 | `POST sport/seance/<id>/action` | un geste nommé (ci-dessous) → `{ live }` ; 409 avec `{ live }` si `revision` est périmée |
 | `POST sport/seance/<id>/geste` | un geste (ci-dessous) → `{ live }` |
-| `POST sport/seance/<id>/fin` | `{ note }` (enregistre dans le carnet) ou `{ abandon: true }` → `{ message, workoutId }` |
+| `POST sport/seance/<id>/fin` | `{ note, effort? }` (enregistre dans le carnet ; `effort` 1 à 10, facultatif) ou `{ abandon: true }` → `{ message, workoutId }` |
 | `GET sport/seance/<id>/flux` | flux SSE : `event: hello` `{ now }`, puis un `data:` (le même objet que `live`) à chaque changement, un commentaire toutes les 15 s |
 
 ### Actions du journal (`POST jour`)

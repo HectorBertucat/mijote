@@ -59,3 +59,14 @@ Plein écran, au tempo de la figure. L'ordinateur (ou une tablette) sert d'écra
 **La carte des muscles.** Sur grand écran, à côté ou sous la figure : le corps de face et de dos, la cible en plein, ce qui aide en demi-teinte, ce qui stabilise en léger ; la cible s'allume au tempo (le même effort que la bille du rythme). Les exercices de la bibliothèque ont leur liste (`muscles.ts`, `EXERCISE_MUSCLES`) ; un exercice inventé la tire de son texte « muscles ». Une recette de nouvel exercice ajoute donc aussi sa ligne dans `EXERCISE_MUSCLES`.
 
 Le carnet garde les répétitions de chaque série ; quand le haut de la fourchette est atteint sur toutes les séries, l'exercice est « prêt à monter » d'un cran (double progression).
+
+## L'historique des séances
+
+Santé › Séances (`src/app/sante/seances/`) réunit toutes les séances : le carnet guidé, les séances d'Apple Santé et celles notées à la main (`history.ts` pur, `history-store.ts`). Une séance de renforcement de la montre le même jour qu'une séance du carnet s'y fond (énergie, cœur). Les marches de moins de 20 min (des déplacements) sont cachées par défaut.
+
+- **Séance guidée** : séries, variante, charge, volume (répétitions × charge, les deux côtés comptés pour un exercice à un côté), temps de travail. La charge est le poids de la kettlebell du programme (`Program.kettlebellKg`, réglé sur la page ou par l'app), noté avec chaque série d'un exercice qui en demande une (`usesKettlebell`) ; les séances d'avant le prennent, marqué « estimé ». Le temps de travail d'une série court du départ du rythme guidé (ou de l'arrivée sur l'étape) à sa note (`Live.spent`, `workSeconds`, pauses non comptées, 15 min au plus).
+- **Effort ressenti** : facultatif, en quatre mots (facile, correct, dur, très dur → 3, 5, 7, 9 sur 10), à la fin de la séance guidée ou en notant une séance.
+- **Noter une séance** : une autre activité (course, natation, vélo… : rangée dans `health_samples` avec l'`externalId` « manuel:<uuid> », elle compte partout comme celle de la montre) ou une séance du programme faite sans la séance guidée (les séries de la dernière fois proposées). Seules celles-ci et celles du carnet se suppriment d'ici.
+- **La semaine** : minutes par semaine sur 12 semaines, par famille (renforcement, course, natation, le reste).
+
+L'app iPhone lit le même historique (`GET sport/historique`) et peut noter, supprimer et régler la kettlebell (docs/api-app.md).
