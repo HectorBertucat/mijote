@@ -3,10 +3,11 @@
 // et l'IA (ai.ts) piochent ici ; un exercice inventé par l'IA apporte sa propre figure (motion), vérifiée
 // par le code (motion-check.ts). Module pur.
 import { EXERCISES, type Exercise } from "./program";
+import { BODYWEIGHT_EXERCISES } from "./bodyweight";
 import { RENFO_EXERCISES } from "./renfo";
 
 /** Matériel : « aucun » = poids du corps sur un tapis. */
-export type Gear = "aucun" | "kettlebell" | "halteres" | "bande" | "miniBande" | "chaise" | "canape";
+export type Gear = "aucun" | "kettlebell" | "halteres" | "bande" | "miniBande" | "chaise" | "canape" | "table";
 export const GEAR_LABEL: Record<Gear, string> = {
   aucun: "Poids du corps",
   kettlebell: "Kettlebell",
@@ -15,6 +16,7 @@ export const GEAR_LABEL: Record<Gear, string> = {
   miniBande: "Mini-bandes",
   chaise: "Chaise",
   canape: "Canapé ou banc",
+  table: "Table solide",
 };
 export const GEARS = Object.keys(GEAR_LABEL) as Gear[];
 
@@ -68,9 +70,16 @@ export const META: Record<string, LibraryMeta> = {
   jRow: { gear: ["halteres", "canape"], pattern: "tirage", level: 1 },
   jDeadbug: { gear: [], pattern: "gainage", level: 1 },
   jSideLeg: { gear: [], pattern: "fessiers", level: 1 },
+  bwSquat: { gear: [], pattern: "squat", level: 1 },
+  bwSplit: { gear: ["chaise"], pattern: "fente", level: 2 },
+  bwRdl: { gear: [], pattern: "charniere", level: 2 },
+  bwTableRow: { gear: ["table"], pattern: "tirage", level: 2 },
+  bwPike: { gear: [], pattern: "epaules", level: 2 },
+  bwDip: { gear: ["chaise"], pattern: "bras", level: 2 },
+  bwBridge: { gear: [], pattern: "fessiers", level: 2 },
 };
 
-export const LIBRARY: Record<string, Exercise> = { ...EXERCISES, ...RENFO_EXERCISES };
+export const LIBRARY: Record<string, Exercise> = { ...EXERCISES, ...RENFO_EXERCISES, ...BODYWEIGHT_EXERCISES };
 
 /** Exercices faisables avec ce matériel (le poids du corps est toujours là). */
 export function available(gear: Gear[]): string[] {

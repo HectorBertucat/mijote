@@ -10,6 +10,7 @@ import { de, NB, NNB, Verdict } from "../carnet";
 import { useToast } from "@/components/cart/Toast";
 import { removeWorkout } from "@/app/sante/actions";
 import { lastFor, levelFor, nextType, ready, type Exercise, type Program, type Workout } from "@/lib/training/program";
+import { AwayCard, type AwayInfo } from "./Away";
 import { DuoSession } from "./DuoSession";
 import { LoopingFigure, MotionsContext } from "./KbFigure";
 import { ProgramBuilder, type TemplateInfo } from "./ProgramBuilder";
@@ -33,7 +34,7 @@ const VIEWS: { value: View; label: string }[] = [
 const SPORT: Record<string, string> = { swimming: "Natation", swim: "Natation", natation: "Natation", pilates: "Pilates", walking: "Marche", running: "Course", cycling: "Vélo", functionalstrengthtraining: "Renforcement", traditionalstrengthtraining: "Musculation" };
 const sportName = (t: string) => SPORT[t.toLowerCase().replace(/^hkworkoutactivitytype/, "").replace(/[\s_-]/g, "")] ?? t;
 
-export function Training({ personId, personName, programId, programs, builder, workouts, apple, weekStart, view: view0, live: live0, liveView, pairLive, partner }: { personId: string; personName: string; programId: string | null; programs: Record<string, Program>; builder: BuilderInfo; workouts: Workout[]; apple: AppleWorkout[]; weekStart: string; view: View; live: LiveRowClient | null; liveView: LiveView; pairLive: LiveRowClient | null; partner: Partner | null }) {
+export function Training({ personId, personName, programId, programs, builder, workouts, apple, weekStart, view: view0, live: live0, liveView, pairLive, partner, away = null, mainName = null, today = "" }: { personId: string; personName: string; programId: string | null; programs: Record<string, Program>; builder: BuilderInfo; workouts: Workout[]; apple: AppleWorkout[]; weekStart: string; view: View; live: LiveRowClient | null; liveView: LiveView; pairLive: LiveRowClient | null; partner: Partner | null; away?: AwayInfo; mainName?: string | null; today?: string }) {
   const programById = (id: string): Program | null => programs[id] ?? null;
   // La séance en cours (lue sur le serveur, partagée entre les écrans) ; ouverte depuis le QR d’un autre écran, elle peut être celle d’un autre profil.
   const [live, setLive] = useState<LiveRowClient | null>(live0);
@@ -125,6 +126,7 @@ export function Training({ personId, personName, programId, programs, builder, w
     <MotionsContext value={motions}>
     <div className="grid grid-cols-[minmax(0,1fr)] gap-12">
       <Tabs items={VIEWS} value={view} onChange={pick} label="Entraînement" />
+      {(view === "seance" || view === "programme") && <AwayCard personId={personId} away={away} mainName={mainName} today={today} />}
       {view === "seance" && <Start p={program} workouts={workouts} apple={apple} weekStart={weekStart} onStart={start} />}
       {view === "seance" && partner && partnerProgram && <DuoStart me={{ name: personName, p: program, workouts }} other={{ name: partner.name, p: partnerProgram, workouts: partner.workouts }} starting={starting} onStart={startDuo} />}
       {view === "exercices" && <Library p={program} workouts={workouts} />}

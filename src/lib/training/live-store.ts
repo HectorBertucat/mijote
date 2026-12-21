@@ -107,7 +107,7 @@ export function endLive(db: Db, id: string, save: { note: string } | null, now =
   let workoutId: string | null = null;
   if (save) {
     const minutes = Math.round((now - cur.live.t0) / 60000);
-    workoutId = saveWorkout(db, cur.personId, { type: cur.live.type, minutes, note: save.note, entries: entriesOf(cur.live) }, new Date(now));
+    workoutId = saveWorkout(db, cur.personId, { type: cur.live.type, minutes, note: save.note, entries: entriesOf(cur.live), programId: cur.live.program }, new Date(now));
     if (!workoutId) return { ok: false, message: "Aucune série notée : rien à enregistrer." };
   }
   db.update(trainingLive)

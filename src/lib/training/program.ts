@@ -351,6 +351,8 @@ export interface Program {
   motions?: Record<string, Motion>;
   /** D'où vient le programme : un modèle, le générateur, l'IA. */
   source?: "modele" | "generateur" | "ia";
+  /** Programme du mode sans matériel (bodyweight.ts) : il prend la suite de la rotation du programme habituel. */
+  away?: boolean;
 }
 
 export const KB_TEMPLATE: Program = {
@@ -438,6 +440,8 @@ export interface Workout {
   minutes: number | null;
   note: string | null;
   entries: WorkoutEntry[];
+  /** Le programme de la séance (absent ou null : séance d'avant, du programme principal). */
+  programId?: string | null;
 }
 
 /** Dernière fois qu'un exercice a été fait (séances triées de la plus récente à la plus ancienne). */
@@ -462,9 +466,12 @@ const isEmom = (p: Program, ex: string) => Object.values(p.sessions).some((s) =>
 
 export const levelFor = (workouts: Workout[], ex: string) => lastFor(workouts, ex)?.level ?? 0;
 
-/** Les séances alternent dans l'ordre de leurs clés (A, B…) ; on commence par la première. */
+/** Les séances alternent dans l'ordre de leurs clés (A, B…) ; on commence par la première. Un programme habituel
+ * ne compte pas les séances notées sous un autre programme (le mode sans matériel, un ancien programme) ; le
+ * programme sans matériel (`away`) compte tout : la rotation continue (après une B à la maison, la A). */
 export function nextType(p: Program, workouts: Workout[]): string {
   const keys = Object.keys(p.sessions);
-  const i = keys.indexOf(workouts.find((w) => w.type in p.sessions)?.type ?? "");
+  const mine = p.away ? workouts : workouts.filter((w) => !w.programId || w.programId === p.id);
+  const i = keys.indexOf(mine.find((w) => w.type in p.sessions)?.type ?? "");
   return keys[(i + 1) % keys.length];
 }

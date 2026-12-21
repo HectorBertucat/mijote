@@ -9,7 +9,7 @@ import { getPerson, todayParis } from "@/lib/health/store";
 import { aiProgram } from "@/lib/training/ai";
 import { generateProgram, type Focus, type ProgramRequest } from "@/lib/training/generate";
 import { GEARS, type Gear } from "@/lib/training/library";
-import { assignProgram, stopProgram, templateById } from "@/lib/training/programs";
+import { assignProgram, setAway, stopProgram, templateById } from "@/lib/training/programs";
 
 export type ProgramResult = { ok: true; name: string; explanation?: string; warnings: string[] } | { ok: false; error: string };
 
@@ -66,4 +66,18 @@ export async function aiProgramAction(personId: string, input: Partial<ProgramRe
 export async function stopProgramAction(personId: string): Promise<void> {
   stopProgram(db, personId);
   done();
+}
+
+/** Mode sans matériel : l'activer jusqu'à une date (incluse, ou sans date de fin), ou l'arrêter (`off`). */
+export async function awayAction(personId: string, until: string | null | "off"): Promise<{ ok: boolean; message: string }> {
+  if (!getPerson(db, personId)) return { ok: false, message: "Profil inconnu." };
+  if (until !== null && until !== "off" && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return { ok: false, message: "Date illisible." };
+  try {
+    const a = setAway(db, personId, until === "off" ? null : { until }, todayParis());
+    done();
+    revalidatePath("/sante");
+    return { ok: true, message: a ? "Mode sans matériel activé : séances au poids du corps." : "Retour au programme habituel." };
+  } catch (e) {
+    return { ok: false, message: userMessage(e) };
+  }
 }

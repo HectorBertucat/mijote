@@ -244,6 +244,80 @@ MOTIONS.jRow = { ...MOTIONS.row, gear: [{ kind: "dumbbell", hands: ["handN"] }] 
 MOTIONS.jDeadbug = MOTIONS.deadbug;
 MOTIONS.jPlank = MOTIONS.plank;
 
+// ---------- Sans matériel (bodyweight.ts) ----------
+// Une chaise, une table solide, le sol : de quoi garder les mêmes familles que la kettlebell.
+const HIPS = { upperN: 14, foreN: -34, upperF: 12, foreF: -36 }; // mains sur les hanches
+const TABLE: [number, number] = [126, 122]; // bord de la table, là où les mains tiennent
+Object.assign(MOTIONS, {
+  bwSquat: {
+    keys: [
+      { a: stand({ upperN: 30, foreN: 40, upperF: 26, foreF: 36 }), c: feet(104) },
+      { a: stand({ torso: 36, thighN: 100, shinN: -36, thighF: 98, shinF: -34, upperN: 92, foreN: 90, upperF: 88, foreF: 86 }), c: feet(104) },
+    ],
+    steps: tempo(3, 1, 1, 0.4, { down: "Descends", bottom: "Tiens en bas", up: "Remonte fort" }),
+  },
+
+  bwSplit: {
+    keys: [
+      { a: stand({ ...HIPS, torso: 4, thighN: 4, shinN: -2, footF: 186 }), c: { anchor: "ankleN", at: [124, G], ik: { ankleF: { at: [56, 148], bend: 1 } } } },
+      { a: stand({ ...HIPS, torso: 12, thighN: 80, shinN: -8, footF: 176 }), c: { anchor: "ankleN", at: [124, G], ik: { ankleF: { at: [56, 148], bend: 1 } } } },
+    ],
+    steps: tempo(2, 0.4, 1, 0.4, { down: "Descends droit", bottom: "Genou vers le sol", up: "Pousse dans le talon" }),
+    props: [{ kind: "chair", x: 28, y: 152, w: 36, h: 34 }],
+  },
+
+  bwRdl: {
+    keys: [
+      { a: stand({ thighF: -6, shinF: -10, upperF: 2, foreF: 2, upperN: 4, foreN: 6 }), c: feet(96) },
+      { a: stand({ torso: 84, neck: -8, thighN: 10, shinN: -6, thighF: -84, shinF: -86, upperN: 2, foreN: 2, upperF: -2, foreF: -2 }), c: feet(96) },
+    ],
+    steps: tempo(3, 1, 1, 0.5, { down: "Hanche en arrière", bottom: "Dos plat, tiens", up: "Serre le fessier" }),
+  },
+
+  bwTableRow: {
+    keys: [
+      // Allongé sous une table solide, mains au bord, genoux pliés : la poitrine monte vers la table.
+      { a: lying({ torso: 112, neck: 0 }), c: { anchor: "shoulder", at: [128, 176], ik: { handN: { at: TABLE, bend: 1 }, handF: { at: [TABLE[0] - 2, TABLE[1]], bend: 1 }, ankleN: { at: [54, G], bend: -1 }, ankleF: { at: [52, G], bend: -1 } } } },
+      { a: lying({ torso: 94, neck: 0 }), c: { anchor: "shoulder", at: [124, 152], ik: { handN: { at: TABLE, bend: -1 }, handF: { at: [TABLE[0] - 2, TABLE[1]], bend: -1 }, ankleN: { at: [54, G], bend: -1 }, ankleF: { at: [52, G], bend: -1 } } } },
+    ],
+    steps: [
+      { to: 1, dur: 1, label: "Poitrine vers la table" },
+      { to: 1, dur: 1, label: "Serre les omoplates", count: true },
+      { to: 0, dur: 2, label: "Redescends lentement", count: true },
+      { to: 0, dur: 0.4, label: "Corps gainé" },
+    ],
+    props: [{ kind: "bench", x: 118, y: 120, w: 82, h: 66 }],
+  },
+
+  bwPike: {
+    keys: [
+      // Pompe en V : fesses hautes, la tête descend entre les mains.
+      { a: { ...plank(0, 0), torso: 128, neck: 0, thighN: -40, shinN: -40, thighF: -42, shinF: -42, footN: -50, footF: -50 }, c: { anchor: "toeN", at: [44, 185], ik: { handN: { at: [140, G], bend: -1 }, handF: { at: [138, G], bend: -1 } } } },
+      { a: { ...plank(0, 0), torso: 150, neck: 0, thighN: -40, shinN: -40, thighF: -42, shinF: -42, footN: -50, footF: -50 }, c: { anchor: "toeN", at: [44, 185], ik: { handN: { at: [140, G], bend: -1 }, handF: { at: [138, G], bend: -1 } } } },
+    ],
+    steps: tempo(2, 0.4, 1, 0.4, { down: "Tête vers le sol", bottom: "Coudes serrés", up: "Pousse" }),
+  },
+
+  bwDip: {
+    keys: [
+      // Dos à la chaise, mains au bord de l'assise : les coudes plient vers l'arrière, le bassin descend.
+      { a: { torso: 2, neck: 0, thighN: 80, shinN: 20, thighF: 78, shinF: 18, upperN: 0, foreN: 0, upperF: 0, foreF: 0 }, c: { anchor: "hip", at: [70, 140], ik: { handN: { at: [64, 145], bend: -1 }, handF: { at: [62, 145], bend: -1 }, ankleN: { at: [124, G], bend: 1 }, ankleF: { at: [122, G], bend: 1 } } } },
+      { a: { torso: 6, neck: 0, thighN: 90, shinN: 20, thighF: 88, shinF: 18, upperN: 0, foreN: 0, upperF: 0, foreF: 0 }, c: { anchor: "hip", at: [74, 164], ik: { handN: { at: [64, 145], bend: -1 }, handF: { at: [62, 145], bend: -1 }, ankleN: { at: [124, G], bend: 1 }, ankleF: { at: [122, G], bend: 1 } } } },
+    ],
+    steps: tempo(2, 0.4, 1, 0.4, { down: "Plie les coudes", bottom: "Épaules basses", up: "Pousse" }),
+    props: [{ kind: "chair", x: 30, y: 147, w: 36, h: 39 }],
+  },
+
+  bwBridge: {
+    keys: [
+      // Pont une jambe : la jambe libre tendue dans l'axe, le bassin monte sur l'autre.
+      { a: lying({ torso: 90, neck: 0, upperN: -92, foreN: -90, upperF: -94, foreF: -90, thighF: -118, shinF: -118 }), c: { anchor: "shoulder", at: [132, 177], ik: { ankleN: { at: [50, G], bend: -1 } } } },
+      { a: lying({ torso: 116, neck: -28, upperN: -88, foreN: -90, upperF: -90, foreF: -90, thighF: -116, shinF: -116 }), c: { anchor: "shoulder", at: [132, 177], ik: { ankleN: { at: [50, G], bend: -1 } } } },
+    ],
+    steps: tempo(1, 2, 2, 0.4, { down: "Pousse dans le talon", bottom: "Serre la fesse", up: "Redescends", top: "Effleure le sol" }),
+  },
+} satisfies Record<string, Motion>);
+
 /** Assise au sol, jambes tendues devant. */
 function seated(): Angles {
   return { torso: 4, neck: 0, thighN: 90, shinN: 90, thighF: 88, shinF: 88, upperN: 0, foreN: 0, upperF: 0, foreF: 0, footN: 90, footF: 90 };

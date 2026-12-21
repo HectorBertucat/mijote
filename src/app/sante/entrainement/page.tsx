@@ -3,7 +3,7 @@ import { db } from "@/lib/db/client";
 import { activePerson } from "@/lib/health/active";
 import { recentWorkouts } from "@/lib/health/samples";
 import { listPeople, todayParis } from "@/lib/health/store";
-import { programById, programFor, TEMPLATES } from "@/lib/training/programs";
+import { awayOf, mainProgramFor, programById, programFor, TEMPLATES } from "@/lib/training/programs";
 import type { Program } from "@/lib/training/program";
 import { activeLive, getLive } from "@/lib/training/live-store";
 import { listWorkouts } from "@/lib/training/store";
@@ -35,6 +35,7 @@ export default async function Entrainement({ searchParams }: { searchParams: Pro
     aiReady: aiEnabled(),
   };
   const today = todayParis();
+  const away = awayOf(db, person.id, today);
   // Lundi de la semaine en cours (heure de Paris).
   const weekStart = addDays(today, -((new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7));
   const apple = recentWorkouts(db, person.id, 20).map((w) => ({
@@ -59,6 +60,9 @@ export default async function Entrainement({ searchParams }: { searchParams: Pro
       pairLive={pair && !pair.ended ? pair : null}
       partner={partner}
       liveView={vue === "telecommande" ? "telecommande" : "ecran"}
+      away={away}
+      mainName={away || mine ? (mainProgramFor(db, person.id)?.name ?? null) : null}
+      today={today}
     />
   );
 }

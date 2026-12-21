@@ -22,7 +22,7 @@ import { GEAR_LABEL, META } from "@/lib/training/library";
 import { guideFigureId, guideMotion, motionOf } from "@/lib/training/figures";
 import { cycleDuration } from "@/lib/training/motion";
 import { lastFor, levelFor, nextType, ready, type Program, type Workout } from "@/lib/training/program";
-import { programById, programFor } from "@/lib/training/programs";
+import { awayOf, mainProgramFor, programById, programFor, setAway } from "@/lib/training/programs";
 import { listWorkouts } from "@/lib/training/store";
 import { DRAWING, figureData, musclesData } from "./figures";
 import { ACTIONS, actionOf, clean, phaseOf } from "./state";
@@ -36,7 +36,7 @@ import { and, eq, inArray } from "drizzle-orm";
 
 export const API_VERSION = 1;
 /** Ce que sait faire ce Mijote : l'app n'affiche que ce qui est annoncé. */
-export const FEATURES = ["sante", "series", "jour", "pesee", "plats", "bases", "course", "sorties", "sport", "seance", "actions", "attente", "figures", "muscles", "rythme", "statut", "terminer", "gouts"] as const;
+export const FEATURES = ["sante", "series", "jour", "pesee", "plats", "bases", "course", "sorties", "sport", "seance", "actions", "attente", "figures", "muscles", "rythme", "statut", "terminer", "gouts", "materiel"] as const;
 
 export interface AppRequest {
   method: "GET" | "POST";
@@ -308,7 +308,8 @@ function exerciseView(p: Program, workouts: Workout[], id: string) {
 }
 
 function sport(db: Db, p: Person, today: string) {
-  const program = programFor(db, p.id);
+  const program = programFor(db, p.id, today);
+  const away = awayOf(db, p.id, today);
   const workouts = listWorkouts(db, p.id);
   const live = activeLive(db, p.id);
   const partner = listPeople(db)
@@ -340,7 +341,17 @@ function sport(db: Db, p: Person, today: string) {
     guide: guideOpts(db, p.id),
     live: live ? { id: live.id, type: live.live.type, pair: live.live.pair ?? null } : null,
     partner: partner ? { id: partner.id, name: partner.name, programId: partner.program!.id } : null,
+    // Le mode sans matériel (annoncé par "materiel") : en cours ou null ; `main` : le programme habituel, qui revient après.
+    away: away ? { since: away.since, until: away.until, main: mainProgramFor(db, p.id)?.name ?? null } : null,
   });
+}
+
+function materiel(db: Db, p: Person, body: unknown, today: string): ApiReply {
+  const parsed = z.object({ on: z.boolean(), until: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional() }).safeParse(body);
+  if (!parsed.success) return fail("{ on, until? } attendu (until : AAAA-MM-JJ ou null)");
+  if (parsed.data.on && parsed.data.until && parsed.data.until < today) return fail("La date de fin est déjà passée.");
+  const away = setAway(db, p.id, parsed.data.on ? { until: parsed.data.until ?? null } : null, today);
+  return ok({ message: away ? "Mode sans matériel activé : séances au poids du corps." : "Retour au programme habituel.", away: away ? { ...away, main: mainProgramFor(db, p.id)?.name ?? null } : null });
 }
 
 function figure(db: Db, p: Person, id: string, q: URLSearchParams): ApiReply {
@@ -594,6 +605,8 @@ function route(db: Db, p: Person, req: AppRequest, now: number): ApiReply {
       return req.path[2] ? figure(db, p, req.path[2], req.query) : figures(db, p, req.query);
     case "POST sport/reglages":
       return reglages(db, p, req.body);
+    case "POST sport/materiel":
+      return materiel(db, p, req.body, today);
     case "GET sport/seance":
     case "POST sport/seance":
       return seance(db, p, req, now);

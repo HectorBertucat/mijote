@@ -10,6 +10,7 @@ import type { Db } from "@/lib/db/open";
 import { healthSamples, weighIns, workoutDetails, type HealthKind } from "@/lib/db/schema";
 import { emptyDetails, encodeHr, parseDetails, type Details } from "@/lib/running/details";
 import { clean, peak30, resample } from "@/lib/running/series";
+import { recordedActivity } from "./activity";
 import { activityLabel } from "./ingest";
 import { todayParis } from "./store";
 
@@ -163,13 +164,15 @@ export function parseV2(body: unknown, now = new Date()): ParsedV2 | { error: st
     if (minutes == null || minutes > 1440) return null;
     const m = { ...(w.meta && JSON.stringify(w.meta).length <= 2000 ? w.meta : {}) };
     const details = parseDetails(w.details, Math.round(minutes * 60));
+    // Une course enregistrée en marche sur la montre est rangée en course (src/lib/health/activity.ts).
+    const { activity, recordedAs } = recordedActivity(w.activity, minutes, w.distanceM, details?.cadenceAvg);
     return {
       uuid: w.uuid,
-      label: activityLabel(w.activity),
+      label: activityLabel(activity),
       start: iso(w.start),
       end: w.end ? iso(w.end) : null,
       minutes: Math.round(minutes * 10) / 10,
-      meta: { ...m, type: activityLabel(w.activity), activity: w.activity, kcal: w.kcal ?? null, distanceM: w.distanceM ?? null, hrAvg: w.hrAvg ?? null, hrMax: w.hrMax ?? null, ...(w.sourceName ? { source: w.sourceName } : {}) },
+      meta: { ...m, type: activityLabel(activity), activity, ...(recordedAs ? { recordedAs } : {}), kcal: w.kcal ?? null, distanceM: w.distanceM ?? null, hrAvg: w.hrAvg ?? null, hrMax: w.hrMax ?? null, ...(w.sourceName ? { source: w.sourceName } : {}) },
       details: details && !emptyDetails(details) ? details : null,
     };
   });
