@@ -61,6 +61,10 @@ export interface Live {
   cur: Cur;
   pair?: string; // séance à deux : l'id de la séance de l'autre, affichée à côté sur le même écran
   opts?: GuideOpts; // réglages du rythme guidé de la personne (absents : DEFAULT_OPTS)
+  /** Arrivée sur l'étape en cours (ms) : le temps de travail d'une série court de là (ou du départ du rythme guidé) à sa note. */
+  at?: number;
+  /** Temps de travail de chaque série notée, en secondes, par exercice (pauses retirées). */
+  spent?: Record<string, number[]>;
 }
 
 export type LiveAction =
@@ -79,7 +83,7 @@ export type LiveAction =
   | { k: "bonus"; at: number };
 
 export function startLive(p: Program, type: string, now: number, opts?: GuideOpts): Live {
-  return { program: p.id, type, steps: buildSteps(p, type), i: 0, t0: now, log: {}, levels: {}, cur: {}, ...(opts ? { opts: normOpts(opts) } : {}) };
+  return { program: p.id, type, steps: buildSteps(p, type), i: 0, t0: now, at: now, log: {}, levels: {}, cur: {}, ...(opts ? { opts: normOpts(opts) } : {}) };
 }
 
 /** Le travail (série ou finisher) d'avant l'étape `i`, s'il la précède directement (pas de repos entre). */
@@ -97,12 +101,21 @@ export function leadFor(l: Live, i: number): number {
 }
 
 /** L'état d'une étape quand on y arrive : le repos démarre tout seul ; en mode automatique, la série et le finisher aussi, après la mise en place. */
-function enter(l: Live, i: number, now: number): Live {
+function enter(l0: Live, i: number, now: number): Live {
+  const l = { ...l0, at: now };
   const s = l.steps[i];
   if (s?.k === "rest") return { ...l, i, cur: { restEnd: now + s.sec * 1000 } };
   if (optsOf(l).auto && s?.k === "ex") return { ...l, i, cur: { guide: now + leadFor(l, i) * 1000 } };
   if (optsOf(l).auto && s?.k === "emom") return { ...l, i, cur: { emom: now + leadFor(l, i) * 1000 } };
   return { ...l, i, cur: {} };
+}
+
+/** Le temps de travail de la série en cours, en secondes : depuis le départ du rythme guidé (ou du finisher)
+ * s'il est passé, sinon depuis l'arrivée sur l'étape ; borné à 15 min (écran oublié). Pur. */
+export function workSeconds(l: Live, now: number): number | null {
+  const started = [l.cur.guide, l.cur.emom].find((t) => t != null && t <= now) ?? l.at;
+  if (started == null) return null;
+  return Math.max(0, Math.min(900, Math.round((now - started) / 1000)));
 }
 
 /** Décale les horloges de l'étape de `ms` (reprise après une pause, décompte allongé). */
@@ -120,7 +133,10 @@ export function act(p: Program, l: Live, a: LiveAction, now: number, workouts: W
       const sets = [...(l.log[a.ex] ?? [])];
       sets[a.set - 1] = a.value;
       const levels = { ...l.levels, [a.ex]: a.level ?? l.levels[a.ex] ?? levelFor(workouts, a.ex) };
-      return enter({ ...l, log: { ...l.log, [a.ex]: sets }, levels }, Math.min(last, l.i + 1), now);
+      const sec = l.cur.paused == null ? workSeconds(l, now) : null;
+      const times = [...(l.spent?.[a.ex] ?? [])];
+      if (sec != null) times[a.set - 1] = sec;
+      return enter({ ...l, log: { ...l.log, [a.ex]: sets }, levels, spent: { ...l.spent, [a.ex]: times } }, Math.min(last, l.i + 1), now);
     }
     case "correct": {
       const sets = [...(l.log[a.ex] ?? [])];
@@ -196,5 +212,11 @@ export function suggestedReps(l: Live, workouts: Workout[], ex: string, set: num
 /** L'heure qui fait avancer les horloges de l'étape : figée pendant une pause. */
 export const clockOf = (l: Live, now: number) => l.cur.paused ?? now;
 
-/** Les entrées du carnet à la fin de la séance. */
-export const entriesOf = (l: Live) => Object.keys(l.log).map((ex) => ({ ex, sets: (l.log[ex] ?? []).filter((x) => x != null), level: l.levels[ex] ?? 0 }));
+/** Les entrées du carnet à la fin de la séance : répétitions, cran, temps de travail (s) et charge (kg, si
+ * l'exercice demande une kettlebell et que le programme en connaît le poids : `kgOf`). */
+export const entriesOf = (l: Live, kgOf: (ex: string) => number | null = () => null) =>
+  Object.keys(l.log).map((ex) => {
+    const sec = (l.spent?.[ex] ?? []).reduce((a, b) => a + (b ?? 0), 0);
+    const kg = kgOf(ex);
+    return { ex, sets: (l.log[ex] ?? []).filter((x) => x != null), level: l.levels[ex] ?? 0, ...(sec > 0 ? { sec } : {}), ...(kg ? { kg } : {}) };
+  });

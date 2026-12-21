@@ -353,6 +353,8 @@ export interface Program {
   source?: "modele" | "generateur" | "ia";
   /** Programme du mode sans matériel (bodyweight.ts) : il prend la suite de la rotation du programme habituel. */
   away?: boolean;
+  /** Poids de la kettlebell de la personne, en kg : noté avec chaque série d'un exercice qui en demande une. */
+  kettlebellKg?: number | null;
 }
 
 export const KB_TEMPLATE: Program = {
@@ -430,6 +432,10 @@ export interface WorkoutEntry {
   ex: string;
   sets: number[]; // répétitions (ou secondes) par tour ; swings : total
   level: number; // cran de l'échelle
+  /** Charge tenue, en kg (la kettlebell du programme ; absent : poids du corps, ou séance d'avant). */
+  kg?: number;
+  /** Temps de travail de l'exercice, en secondes (séance guidée : du départ de chaque série à sa note). */
+  sec?: number;
 }
 
 export interface Workout {
@@ -442,6 +448,8 @@ export interface Workout {
   entries: WorkoutEntry[];
   /** Le programme de la séance (absent ou null : séance d'avant, du programme principal). */
   programId?: string | null;
+  /** Effort ressenti de 1 à 10, noté à la fin (facultatif). */
+  effort?: number | null;
 }
 
 /** Dernière fois qu'un exercice a été fait (séances triées de la plus récente à la plus ancienne). */

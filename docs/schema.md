@@ -57,7 +57,7 @@ SQLite + Drizzle, une migration initiale (`src/lib/db/migrations/0000_init.sql`)
 | Table | Champs principaux | Rôle |
 |---|---|---|
 | `training_programs` | id, person_id, program (json `Program`, exercices inventés et figures compris), source (`modele`, `generateur`, `ia`), request, created_at, archived_at | Programme en cours de chacun (le plus récent non archivé) |
-| `workouts` | id, person_id, date, ts, type, minutes, note, entries | Carnet des séances |
+| `workouts` | id, person_id, date, ts, type, minutes, note, entries (séries, cran, `kg`, `sec`), program_id, effort | Carnet des séances (le programme de chaque séance, l'effort ressenti de 1 à 10) |
 | `training_live` | id, person_id, state, version, updated_at, ended_at | Séance en cours partagée entre écrans |
 | `food_art` | key (nom normalisé), label, category, svg | Dessins d'aliments créés par l'IA, filtrés par `sanitizeIllu` |
 | `assistant_messages` | id, person_id (cascade), role (`user`, `assistant`), text, actions (json : actions proposées, leur vérification, leur sort `proposed`/`applied`/`dismissed`/`refused`), page, model, created_at ; index (person_id, created_at) | Conversation de l'assistant, une par personne, 30 messages gardés (migration 0005, `src/lib/assistant/`) |

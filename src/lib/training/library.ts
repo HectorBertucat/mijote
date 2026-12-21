@@ -86,3 +86,6 @@ export function available(gear: Gear[]): string[] {
   const have = new Set<Gear>([...gear, "aucun"]);
   return Object.keys(META).filter((id) => META[id].gear.every((g) => have.has(g)));
 }
+
+/** L'exercice se fait avec la kettlebell (sa charge compte : le poids de la kettlebell du programme). */
+export const usesKettlebell = (id: string) => !!META[id]?.gear.includes("kettlebell");

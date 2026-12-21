@@ -12,6 +12,7 @@ export const SANTE_PAGES = [
   { href: "/sante/objectifs", label: "Objectifs" },
   { href: "/sante/aujourdhui", label: "Aujourd’hui" },
   { href: "/sante/habitudes", label: "Hors batch" },
+  { href: "/sante/seances", label: "Séances" },
   { href: "/sante/entrainement", label: "Entraînement" },
   { href: "/sante/course", label: "Course" },
   { href: "/sante/demarrer", label: "Mise en route" },

@@ -7,6 +7,7 @@ import { people, trainingLive } from "@/lib/db/schema";
 import { entriesOf, normOpts, startLive, type GuideOpts, type Live } from "./live";
 import { programById } from "./programs";
 import { saveWorkout } from "./store";
+import { usesKettlebell } from "./library";
 
 /** Une séance oubliée depuis plus de 6 h ne reprend pas. */
 export const STALE_MS = 6 * 3600_000;
@@ -97,7 +98,7 @@ export function writeLive(db: Db, id: string, expect: number, live: Live, now = 
 }
 
 /** Fin de séance : enregistre le carnet (une seule fois) ou abandonne. */
-export function endLive(db: Db, id: string, save: { note: string } | null, now = Date.now()): { ok: boolean; message: string; workoutId?: string | null } {
+export function endLive(db: Db, id: string, save: { note: string; effort?: number | null } | null, now = Date.now()): { ok: boolean; message: string; workoutId?: string | null } {
   const cur = getLive(db, id);
   if (!cur) return { ok: false, message: "Séance inconnue." };
   if (cur.ended) {
@@ -107,7 +108,9 @@ export function endLive(db: Db, id: string, save: { note: string } | null, now =
   let workoutId: string | null = null;
   if (save) {
     const minutes = Math.round((now - cur.live.t0) / 60000);
-    workoutId = saveWorkout(db, cur.personId, { type: cur.live.type, minutes, note: save.note, entries: entriesOf(cur.live), programId: cur.live.program }, new Date(now));
+    const p = programById(db, cur.live.program);
+    const kgOf = (ex: string) => (p?.kettlebellKg && usesKettlebell(ex) ? p.kettlebellKg : null);
+    workoutId = saveWorkout(db, cur.personId, { type: cur.live.type, minutes, note: save.note, effort: save.effort ?? null, entries: entriesOf(cur.live, kgOf), programId: cur.live.program }, new Date(now));
     if (!workoutId) return { ok: false, message: "Aucune série notée : rien à enregistrer." };
   }
   db.update(trainingLive)
