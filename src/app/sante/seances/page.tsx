@@ -1,5 +1,10 @@
 import Link from "next/link";
 import { History, type ProgramForm } from "@/components/sante/history/History";
+import { ProgressCards } from "@/components/sante/history/Progress";
+import { ReadinessCard } from "@/components/sante/history/Readiness";
+import { AskCoach } from "@/components/sante/course/AskCoach";
+import { aiEnabled } from "@/lib/ai";
+import { progress } from "@/lib/training/progress";
 import { KeyFigure, NB, Section } from "@/components/sante/carnet";
 import { BarChart } from "@/components/ui/charts";
 import { fmt, hmin } from "@/components/ui/charts/core";
@@ -7,7 +12,7 @@ import { db } from "@/lib/db/client";
 import { activePerson } from "@/lib/health/active";
 import { todayParis } from "@/lib/health/store";
 import { isMinorWalk, weeklySummary, type HistorySport } from "@/lib/training/history";
-import { loadHistory } from "@/lib/training/history-store";
+import { loadHistory, readinessFor } from "@/lib/training/history-store";
 import { usesKettlebell } from "@/lib/training/library";
 import { lastFor, nextType } from "@/lib/training/program";
 import { mainProgramFor, programFor } from "@/lib/training/programs";
@@ -98,6 +103,21 @@ export default async function Seances({ searchParams }: { searchParams: Promise<
           </ul>
         </figure>
       </div>
+      <Section title="Le bon moment" id="conseil">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-9">
+            <ReadinessCard r={readinessFor(db, person.id, today, all)} />
+          </div>
+          {aiEnabled() && (
+            <div className="lg:col-span-3">
+              <AskCoach questions={["Je peux courir demain ?", "Combien de repos avant ma prochaine sortie ?", "Pourquoi ce conseil aujourd’hui ?"]} />
+            </div>
+          )}
+        </div>
+      </Section>
+      <Section title="Est-ce que je progresse ?" id="progression">
+        <ProgressCards list={progress(all, today, { forcePerWeek: main?.perWeek ?? null })} />
+      </Section>
       <Section title="Historique" id="historique" aside={hidden > 0 ? <Link className="text-small text-ink-2 underline" href="/sante/seances?toutes=1">{`+${NB}${hidden} petites marches`}</Link> : toutes ? <Link className="text-small text-ink-2 underline" href="/sante/seances">Cacher les petites marches</Link> : null}>
         <History personId={person.id} items={items} today={today} program={form} kettlebell={kettlebell} />
       </Section>

@@ -86,6 +86,8 @@ export interface Snapshot {
   boxes: SnapBox[];
   /** La course de la personne qui parle, si elle a activé le module (src/lib/running/). */
   running?: RunContext | null;
+  /** Le sport de la personne qui parle : conseil du jour et bilan de progression (src/lib/training/), en texte. */
+  sport?: string | null;
 }
 
 /** La page d'où la question est posée : son chemin et ce qu'on y regarde. */
@@ -422,6 +424,7 @@ export function buildContext(s: Snapshot): string {
   L.push("", "## Aliments pour une habitude (id : nom, pour 100 g)");
   L.push(HABIT_FOODS.map((id) => `${id} : ${FOODS[id].name} (${kcal(FOODS[id].kcal)}, ${g(FOODS[id].protein)} prot.)`).join(" ; "));
   if (s.running) L.push("", runContextText(s.running));
+  if (s.sport) L.push("", s.sport);
   return L.join("\n");
 }
 

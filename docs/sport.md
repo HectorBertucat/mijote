@@ -70,3 +70,20 @@ Santé › Séances (`src/app/sante/seances/`) réunit toutes les séances : le 
 - **La semaine** : minutes par semaine sur 12 semaines, par famille (renforcement, course, natation, le reste).
 
 L'app iPhone lit le même historique (`GET sport/historique`) et peut noter, supprimer et régler la kettlebell (docs/api-app.md).
+
+## Est-ce que je progresse ?
+
+En tête de Santé › Séances, un bilan par sport (`progress.ts`, pur) : ce qui va, ce qui va moins bien, trois chiffres et la courbe du chiffre principal. Les dernières séances (4 au plus) sont comparées aux précédentes, sur 12 semaines (24 pour la course et la natation) ; il en faut au moins 3 de chaque côté pour parler d'une évolution, un écart de moins de 3 % est « stable ».
+
+- **Renforcement** : séances par semaine face au programme, cran gagné, répétitions par séance (en hausse, en baisse de plus de 8 %, ou au même nombre depuis 4 séances : la charge est juste, des pistes pour relancer), volume par séance.
+- **Course, natation** : allure médiane, cœur moyen et allure par battement (vitesse ÷ FC) : plus vite à cœur égal, c'est l'endurance qui progresse ; plus vite avec un cœur qui monte, c'est l'effort qui augmente. Régularité, la plus longue sortie des 30 jours, la même distance à chaque fois en natation.
+
+## Le bon moment (conseil du jour)
+
+Plutôt qu'un plan fixe, ce qui convient aujourd'hui et demain d'après ce qui a été fait (`readiness.ts`, pur ; `readinessFor` dans `history-store.ts`), avec les règles de docs/course.md :
+- **Course** : pas deux jours de suite en reprise ; une sortie longue ou dure (60 min ou plus, effort 7 ou plus, ou 1,3 × la durée habituelle) est suivie d'un footing facile ; la sortie longue n'est proposée qu'après deux sorties dans la semaine, sans signal ni jambes chargées la veille, et ne dépasse pas 1,1 × la plus longue des 30 jours (et pas plus de 10 min de plus) ; un signal du matin (module Course) donne un footing court ; une douleur de 3 ou plus dans les 7 jours, ou « malade », arrête la course ; après 14 jours sans courir, une reprise de 20 à 30 min.
+- **Renforcement** : jamais deux jours de suite ; après la course le jour d'une sortie longue ; la séance suivante du programme (ou du mode sans matériel).
+- **Natation** : toujours possible, conseillée le lendemain d'une sortie longue (récupération active) ou un jour sans course.
+- **Demain** suppose le conseil d'aujourd'hui suivi (la course conseillée, sinon le renforcement), et le dit. La prochaine course conseillée et le repos qu'il reste d'ici là sont donnés.
+
+L'assistant reçoit ce conseil et ce bilan en texte (`sportContext`) : il les explique et répond « je peux courir demain ? » sans changer les durées. L'app iPhone les lit dans `GET sport/conseil`.
