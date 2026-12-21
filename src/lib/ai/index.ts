@@ -181,6 +181,7 @@ export async function structured<S extends z.ZodType>(call: StructuredCall<S>): 
     usage.cacheWriteTokens = res.usage.cache_creation_input_tokens ?? 0;
     if (res.stop_reason === "refusal") throw new Error(`refus du modèle (${res.stop_details?.category ?? "?"})`);
     if (res.stop_reason === "max_tokens") throw new Error("réponse tronquée (max_tokens)");
+    if (res.stop_reason === "schema_enforcement_failed") throw new Error("sortie non conforme au schéma");
     if (res.parsed_output == null) throw new Error("sortie non conforme au schéma");
     log(true, mocked ? MOCK_NOTE : undefined);
     return res.parsed_output as z.infer<S>;
@@ -277,6 +278,8 @@ export async function chat(call: ChatCall): Promise<ChatResult> {
     take(msg.usage);
     if (msg.stop_reason === "refusal") throw new Error(`refus du modèle (${msg.stop_details?.category ?? "?"})`);
     if (msg.stop_reason === "max_tokens") throw new Error("réponse tronquée (max_tokens)");
+    // Sonnet 5.6 : un outil strict dont l'entrée ne suit pas le schéma ; aucun de ses appels n'est gardé.
+    if (msg.stop_reason === "schema_enforcement_failed") throw new Error("sortie non conforme au schéma");
     const text = msg.content.filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
     const toolCalls = msg.content.filter((b) => b.type === "tool_use" && b.name).map((b) => ({ name: b.name!, input: b.input }));
     log(true, mocked ? MOCK_NOTE : undefined);

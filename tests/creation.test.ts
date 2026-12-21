@@ -237,7 +237,7 @@ test("création : recherche bornée (pause reprise), sources vérifiées, 2 prop
     assert.ok(log.costUsd >= 2 * WEB_SEARCH_USD, "les recherches sont comptées dans le journal");
 
     const after = await composeProposals(db, c.id, { resolve: offline });
-    assert.equal(fake.seen.models[2], "claude-sonnet-5-5", "Sonnet compose");
+    assert.equal(fake.seen.models[2], "claude-sonnet-5-6", "Sonnet compose");
     assert.equal(fake.seen.parse, 2, "un appel par proposition (une recette par schéma strict)");
     assert.equal(after.proposals.length, 2);
     assert.deepEqual(after.proposals.map((p) => p.id), ["p1", "p2"]);
