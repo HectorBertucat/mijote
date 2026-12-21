@@ -117,7 +117,7 @@ function dayAdvice(x: ReadinessInput, d: string, done: HistoryItem[]): DayAdvice
     const lastKb = done.filter((i) => i.guided && i.date < d).sort((a, b) => b.date.localeCompare(a.date))[0];
     const kbSince = lastKb ? daysBetween(lastKb.date, d) : null;
     const kbWeek = done.filter((i) => i.guided && daysBetween(i.date, d) <= 7 && i.date < d).length;
-    const what = x.strength.away ? `${x.strength.name} (poids du corps)` : x.strength.name;
+    const what = x.strength.name;
     if (x.sick) strength = { status: "rest", title: "Pas de renforcement", why: "Malade : repos." };
     else if (done.some((i) => i.guided && i.date === d)) strength = { status: "rest", title: "Déjà fait", why: "Séance faite aujourd'hui." };
     else if (kbSince === 1) strength = { status: "rest", title: "Repos musculaire", why: "Séance hier : les muscles se construisent pendant le repos, jamais deux jours de suite." };
