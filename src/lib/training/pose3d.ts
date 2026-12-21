@@ -119,7 +119,9 @@ export function lift(s: Skeleton, torsoDeg: number, h: Hints, depth: Depth, supi
     const flexion = Math.atan2(dot(legDir, pelvis[0]), -dot(legDir, pelvis[1]));
     const straightPole = orth(add(mul(pelvis[0], Math.cos(flexion)), mul(pelvis[1], Math.sin(flexion))), legDir);
     const mid2: [number, number] = [(s.hip[0] + A2[0]) / 2, (s.hip[1] + A2[1]) / 2];
-    const bend2 = flat([K2[0] - mid2[0], K2[1] - mid2[1]]);
+    let bend2 = flat([K2[0] - mid2[0], K2[1] - mid2[1]]);
+    // Un genou ne plie jamais vers l'arrière, même si le dessin de profil l'esquisse.
+    if (!supine && dot(bend2, straightPole) < 0) bend2 = add(bend2, mul(straightPole, -dot(bend2, straightPole)));
     const kneePole = leg.pole ? leg.pole : depth.frontal ? straightPole : add(add(mul(bend2, 0.12), mul(straightPole, 0.6)), [0, 0, out * (leg.out ?? 0.1) * (0.6 + 0.12 * len(bend2))]);
     const L = bend(hip, ankleTarget, K3.thigh, K3.shin, kneePole);
     J[`shin${side}`] = L.mid;

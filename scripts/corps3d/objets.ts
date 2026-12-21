@@ -1,7 +1,9 @@
 // Objets simples des aperçus : meubles en boîtes, kettlebell tournée.
 import { add, apply, fromQuat, type V3 } from "../../src/lib/training/quat";
 import type { Held } from "../../src/lib/training/pose3d";
-import type { Mesh } from "./rendu";
+import { linear, type Mesh } from "./rendu";
+
+const mat = (hex: number, gloss: number) => { const c = linear(hex); return () => ({ c, ao: 0.9, gloss, glow: 0 }); };
 
 export function box(b: { kind: string; min: V3; max: V3 }): Mesh {
   const pos: V3[] = [], nor: V3[] = [], tri: number[] = [];
@@ -17,7 +19,7 @@ export function box(b: { kind: string; min: V3; max: V3 }): Mesh {
     add6([b.min[0], b.max[1] - 5, b.min[2]], b.max);
     for (const x of [b.min[0], b.max[0] - 4]) for (const z of [b.min[2], b.max[2] - 4]) add6([x, 0, z], [x + 4, b.max[1] - 5, z + 4]);
   } else add6(b.min, b.max);
-  return { pos, nor, tri, shade: () => (b.kind === "sol" ? [232, 226, 216] : [200, 184, 160]) };
+  return { pos, nor, tri, surface: mat(0xd9cfc0, 0.12), ...(b.kind === "table" || b.kind === "door" ? { alpha: 0.35 } : {}) };
 }
 
 export function kettlebell(k: Held, r = 8.4): Mesh {
@@ -35,5 +37,5 @@ export function kettlebell(k: Held, r = 8.4): Mesh {
     const c: V3 = [0, Math.sin(a) * 6.5 - 6.5, Math.cos(a) * R], n: V3 = [Math.sin(b), Math.cos(b) * Math.sin(a), Math.cos(b) * Math.cos(a)];
     return [[c[0] + n[0] * q, c[1] + n[1] * q, c[2] + n[2] * q], n];
   });
-  return { pos, nor, tri, shade: () => [74, 92, 170] };
+  return { pos, nor, tri, surface: mat(0x2b3245, 0.9) };
 }
