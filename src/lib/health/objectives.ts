@@ -2,6 +2,7 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/db/open";
 import { healthSamples, people } from "@/lib/db/schema";
+import { programById } from "@/lib/training/programs";
 import { listWorkouts } from "@/lib/training/store";
 import { mondayOf } from "@/lib/week/propose";
 import { checkProposal, mergeSessions, sportOf, type Checked, type GoalProposal, type Session, type SportPlanItem } from "./goals";
@@ -19,7 +20,10 @@ export function trendNow(db: Db, personId: string, today = todayParis()): number
 
 /** Séances de la personne : carnet guidé et Apple Santé, sans doublon, la plus récente d'abord. */
 export function listSessions(db: Db, personId: string): Session[] {
-  const carnet: Session[] = listWorkouts(db, personId).map((w) => ({ date: w.date, kind: "kettlebell", label: `Kettlebell ${w.type}`, minutes: w.minutes, source: "carnet" }));
+  // Une séance au poids du corps (mode sans matériel) compte comme une séance du programme, sous son nom.
+  const shortOf = new Map<string, string>();
+  const short = (id: string | null | undefined) => (id ? (shortOf.get(id) ?? (shortOf.set(id, programById(db, id)?.short ?? "Kettlebell"), shortOf.get(id)!)) : "Kettlebell");
+  const carnet: Session[] = listWorkouts(db, personId).map((w) => ({ date: w.date, kind: "kettlebell", label: `${short(w.programId)} ${w.type}`, minutes: w.minutes, source: "carnet" }));
   const apple: Session[] = db
     .select()
     .from(healthSamples)

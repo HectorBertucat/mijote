@@ -48,6 +48,9 @@ export const people = sqliteTable("people", {
   // Rythme guidé des séances de sport (src/lib/training/live.ts, GuideOpts) : mode automatique, secondes de
   // mise en place et de changement d'exercice. Null : les réglages par défaut.
   trainingGuide: json<{ auto: boolean; lead: number; change: number }>("training_guide"),
+  // Migration 0019 : le mode « sans matériel » (src/lib/training/programs.ts) : depuis quand, jusqu'à quand
+  // (inclus ; null = jusqu'à ce qu'on l'arrête). Le programme principal reste en place et revient seul après.
+  trainingAway: json<{ since: string; until: string | null }>("training_away"),
 });
 
 export const preferences = sqliteTable("preferences", {
@@ -796,6 +799,8 @@ export const workouts = sqliteTable(
     minutes: integer("minutes"),
     note: text("note"),
     entries: json<{ ex: string; sets: number[]; level: number }[]>("entries").notNull(),
+    // Migration 0019 : le programme de la séance (null pour les séances d'avant : le programme principal).
+    programId: text("program_id"),
   },
   (t) => [index("idx_workouts_person").on(t.personId, t.ts)]
 );
@@ -820,6 +825,8 @@ export const trainingPrograms = sqliteTable(
     personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
     program: json<Program>("program").notNull(),
     source: text("source", { enum: ["modele", "generateur", "ia"] }).notNull(),
+    // Migration 0019 : « principal » (le programme de tous les jours) ou « sans_materiel » (le mode sans matériel).
+    kind: text("kind", { enum: ["principal", "sans_materiel"] }).notNull().default("principal"),
     request: json<unknown>("request"), // la demande d'origine (générateur, IA)
     createdAt: text("created_at").notNull().default(now),
     archivedAt: text("archived_at"),

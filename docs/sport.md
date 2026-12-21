@@ -14,9 +14,15 @@ Trois façons d'en avoir un :
 | **Générateur** | matériel, séances par semaine, durée, niveau, objectif → deux séances A/B en supersets (une famille du bas avec une du haut), sans IA | `generate.ts` (pur, testé) |
 | **IA** | la même demande, plus des contraintes en clair (« genou fragile », « rien au sol ») ; l'IA choisit dans la bibliothèque et peut **inventer un exercice avec sa figure** | `ai.ts` |
 
+## Le mode sans matériel
+
+Loin de son matériel (vacances, déplacement), Santé › Entraînement propose « Pas de matériel ces jours-ci ? » : jusqu'à une date incluse (ou sans fin), le programme en cours devient « Sans matériel » (`bodyweight.ts`), deux séances A/B au poids du corps qui gardent les familles de la kettlebell (squat, fente, charnière, tirage, poussée, épaules, bras, gainage) avec une chaise, une table solide et le sol. Le programme habituel reste en place (`training_programs.kind` : `principal` ou `sans_materiel`) et revient tout seul le lendemain de la date de fin, ou d'un geste (`people.training_away`, `setAway` et `programFor` dans `programs.ts`). Le programme sans matériel est créé au premier passage et gardé, avec ses crans, pour la fois suivante.
+
+La rotation continue : le programme sans matériel (`away: true`) compte toutes les séances du carnet (après une B à la maison, la A) ; le programme habituel ne compte pas celles notées sous un autre programme (`workouts.program_id`). L'app iPhone lit le mode dans `GET sport` (`away`) et l'active par `POST sport/materiel`.
+
 ## La bibliothèque
 
-25 exercices (`library.ts`), chacun avec : sa fiche (consignes, erreurs, échelle de progression, guide pas à pas), le matériel qu'il demande (`kettlebell`, `halteres`, `bande`, `miniBande`, `chaise`, `canape`, ou rien), sa famille de mouvement (squat, fente, charnière, fessiers, tirage, poussée, épaules, bras, gainage, cardio), son niveau, et sa figure animée.
+32 exercices (`library.ts`), chacun avec : sa fiche (consignes, erreurs, échelle de progression, guide pas à pas), le matériel qu'il demande (`kettlebell`, `halteres`, `bande`, `miniBande`, `chaise`, `canape`, `table`, ou rien), sa famille de mouvement (squat, fente, charnière, fessiers, tirage, poussée, épaules, bras, gainage, cardio), son niveau, et sa figure animée.
 
 ## Les figures animées
 
@@ -33,7 +39,7 @@ Une figure refusée repart une fois à l'IA avec la liste des erreurs ; si elle 
 
 ## Ajouter un exercice à la bibliothèque
 
-1. Sa fiche dans `EXERCISES` (`program.ts`) ou `RENFO_EXERCISES` (`renfo.ts`).
+1. Sa fiche dans `EXERCISES` (`program.ts`), `RENFO_EXERCISES` (`renfo.ts`) ou `BODYWEIGHT_EXERCISES` (`bodyweight.ts`).
 2. Sa figure dans `MOTIONS` (`figures.ts`), même clé.
 3. Son matériel, sa famille et son niveau dans `META` (`library.ts`), ses muscles dans `EXERCISE_MUSCLES` (`muscles.ts`).
 4. `pnpm test` : la figure est vérifiée comme celles de l'IA.
